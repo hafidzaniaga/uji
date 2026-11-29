@@ -19,35 +19,16 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode"></script>
 
-  <!-- PWA & MOBILE CONFIGURATION (DINAMIS DARI SHEET SETING) -->
-  <? 
-  var appName = (typeof appSettings !== 'undefined' && appSettings.nama_aplikasi) ? appSettings.nama_aplikasi : 'SI-GAS';
-  var appColor = (typeof appSettings !== 'undefined' && appSettings.warna_aplikasi) ? appSettings.warna_aplikasi : '#198754';
-  var appLogo = (typeof appSettings !== 'undefined' && appSettings.logo) ? appSettings.logo : 'https://cdn-icons-png.flaticon.com/512/3067/3067423.png';
-?>
+ <!-- PWA & MOBILE CONFIGURATION (DINAMIS DARI PENGATURAN) -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="<?= appName ?>">
-  <meta name="theme-color" content="<?= appColor ?>">
+  <meta id="pwa-apple-title" name="apple-mobile-web-app-title" content="Aplikasi Warga">
+  <meta id="pwa-theme-color" name="theme-color" content="#198754">
 
-  <!-- Ikon Pintasan Layar Utama (Homescreen Icon) -->
-  <link rel="icon" href="<?= appLogo ?>" type="image/png">
-  <link rel="apple-touch-icon" href="<?= appLogo ?>">
-
-  <!-- Web App Manifest Dinamis (Data URI) -->
-  <link rel="manifest" href='data:application/manifest+json,<?= encodeURIComponent(JSON.stringify({
-  name: appName,
-  short_name: appName,
-  start_url: ".",
-  display: "standalone",
-  background_color: "#ffffff",
-  theme_color: appColor,
-  icons: [
-    { src: appLogo, sizes: "192x192", type: "image/png" },
-    { src: appLogo, sizes: "512x512", type: "image/png" }
-  ]
-})) ?>'>
+  <link id="pwa-favicon" rel="icon" href="https://cdn-icons-png.flaticon.com/512/3067/3067423.png" type="image/png">
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3067/3067423.png">
+  <link id="pwa-manifest" rel="manifest" href="">
 
   <style>
     html, body {
@@ -542,14 +523,16 @@
               </button>
             </div>
 
-            <!-- 6. Badge Status Portal -->
-            <span class="badge bg-success text-white px-3 py-2 rounded-pill fw-bold d-none d-lg-inline-block ms-1">
-              <i class="fas fa-shield-alt me-1"></i> Portal Warga Aktif
+            <!-- 6. Badge Status Portal (Klik untuk Install PWA) -->
+            <span onclick="triggerInstallPWA()" title="Klik untuk Install Aplikasi ke Layar Utama" class="badge bg-success text-white px-3 py-2 rounded-pill fw-bold d-inline-flex align-items-center ms-1 shadow-sm" style="cursor: pointer; user-select: none;">
+              <i class="fas fa-shield-alt me-1"></i> 
+              <span class="d-none d-sm-inline">Portal Warga Aktif</span>
+              <span class="d-inline d-sm-none">Install</span>
             </span>
-
           </div>
         </div>
       </div>
+	  
       <!-- BARIS 2: RUNNING TEXT / PENGUMUMAN BERJALAN -->
       <div class="row mb-4" id="row-running-text">
         <div class="col-12">
@@ -633,16 +616,8 @@
               </div>
             </div>
 
-            <!-- Tombol Aksi Cepat di Bagian Bawah Kartu Kanan (Ikon Atas, Teks Bawah) -->
-            <div>
-              <!-- Tombol Install PWA -->
-              <div class="flex-fill mb-2" id="card-menu-install-pwa" style="display: none;">
-                <a href="javascript:void(0)" onclick="triggerInstallPWA()" class="btn-action-icon d-flex flex-column align-items-center justify-content-center text-center h-100 w-100 py-2 px-1 border-success bg-success bg-opacity-10 text-decoration-none">
-                  <i class="fas fa-download text-success fs-5 mb-1"></i>
-                  <span class="fw-bold text-success" style="font-size: 0.75rem; line-height: 1.2;">Install Aplikasi</span>
-                </a>
-              </div>
-
+            <!-- Tombol Aksi Cepat di Bagian Bawah Kartu Kanan (Ikon Atas, Teks Bawah) -->\
+			<div>
               <div class="row g-2">
                 <div class="d-flex flex-column flex-md-row gap-2 w-100">
 
@@ -4005,93 +3980,104 @@
                   </div>
                 </div>
 
-                <!-- KARTU 3: KONFIGURASI WHATSAPP GATEWAY & KONTAK DARURAT -->
-                <div class="card shadow-sm border-0 mb-4 rounded-3">
-                  <div class="card-body p-4">
-                    <form onsubmit="saveApiConfig(event)">
-                      <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
-                        <i class="fab fa-whatsapp text-success me-2"></i>Konfigurasi WhatsApp Gateway (Railway) & Kontak Darurat
-                      </h5>
+               <!-- KARTU 3: KONFIGURASI WHATSAPP GATEWAY & KONTAK DARURAT -->
+<div class="card shadow-sm border-0 mb-4 rounded-3">
+  <div class="card-body p-4">
+    <form onsubmit="saveApiConfig(event)">
+      <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
+        <i class="fab fa-whatsapp text-success me-2"></i>Konfigurasi WhatsApp Gateway & Kontak Darurat
+      </h5>
 
-                      <div class="row g-3 mb-4">
-                        <!-- URL Gateway Railway -->
-                        <div class="col-md-12">
-                          <label class="form-label small text-muted">URL WhatsApp Gateway (Railway)</label>
-                          <input type="text" class="form-control bg-light" id="api_wa_url" placeholder="https://wa-gw-production.up.railway.app">
-                        </div>
+      <!-- Disembunyikan agar tidak tampil di UI namun tetap tersimpan saat form disubmit -->
+      <input type="hidden" id="api_wa_url" value="http://dedicated.ddnsku.my.id">
+      <input type="hidden" id="api_wa_token" value="HFD:baracuda15">
 
-                        <!-- JID Grup Warga -->
-                        <div class="col-md-6">
-                          <label class="form-label small text-muted fw-bold">WhatsApp Group JID Warga (Broadcast)</label>
-                          <input type="text" class="form-control bg-light" id="set_wa_group_jid" placeholder="120363xxxxxx@g.us">
-                          <div class="form-text text-muted" style="font-size: 11px;">Untuk siaran pengumuman warga umum.</div>
-                        </div>
+      <div class="row g-3 mb-4">
+        <!-- Pilih Server / Device ID GOWA -->
+        <div class="col-md-12">
+          <label class="form-label small text-muted fw-bold">Pilih Server WhatsApp Aktif</label>
+          <div class="input-group">
+            <select class="form-select bg-light fw-bold" id="api_wa_device">
+              <option value="Server-1">Memuat daftar server...</option>
+            </select>
+            <button type="button" class="btn btn-outline-success" onclick="loadGowaDevices()" title="Muat Ulang Daftar Server GOWA">
+              <i class="fas fa-sync-alt me-1"></i> Muat Ulang Server
+            </button>
+          </div>
+          <div class="form-text text-muted" style="font-size: 11px;">Otomatis menampilkan seluruh server Whatsapp Gateway</div>
+        </div>
 
-                        <!-- JID Grup Pengurus -->
-                        <div class="col-md-6">
-                          <label class="form-label small text-muted fw-bold text-success">WhatsApp Group JID Pengurus (Notifikasi)</label>
-                          <input type="text" class="form-control bg-light" id="set_wa_group_pengurus_jid" placeholder="120363xxxxxx@g.us">
-                          <div class="form-text text-muted" style="font-size: 11px;">Notifikasi pinjam aset, keluhan, & permohonan.</div>
-                        </div>
+        <!-- JID Grup Warga -->
+        <div class="col-md-6">
+          <label class="form-label small text-muted fw-bold">WhatsApp Group JID Warga (Broadcast)</label>
+          <input type="text" class="form-control bg-light" id="set_wa_group_jid" placeholder="120363xxxxxx@g.us">
+          <div class="form-text text-muted" style="font-size: 11px;">Untuk siaran pengumuman warga umum.</div>
+        </div>
 
-                        <!-- Nomor WhatsApp Kepolisian -->
-                        <div class="col-md-6">
-                          <label class="form-label small text-muted fw-bold text-primary">
-                            <i class="fas fa-shield-alt me-1"></i>Nomor WhatsApp Kepolisian / Polsek Terdekat
-                          </label>
-                          <input type="tel" class="form-control bg-light" id="set_wa_polisi" placeholder="Cth: 081234567890">
-                          <div class="form-text text-muted" style="font-size: 11px;">Kontak darurat polisi jika tombol SOS dipicu.</div>
-                        </div>
+        <!-- JID Grup Pengurus -->
+        <div class="col-md-6">
+          <label class="form-label small text-muted fw-bold text-success">WhatsApp Group JID Pengurus (Notifikasi)</label>
+          <input type="text" class="form-control bg-light" id="set_wa_group_pengurus_jid" placeholder="120363xxxxxx@g.us">
+          <div class="form-text text-muted" style="font-size: 11px;">Notifikasi pinjam aset, keluhan, & permohonan.</div>
+        </div>
 
-                        <!-- Nomor WhatsApp Pemadam Kebakaran -->
-                        <div class="col-md-6">
-                          <label class="form-label small text-muted fw-bold text-danger">
-                            <i class="fas fa-fire-extinguisher me-1"></i>Nomor WhatsApp Pemadam Kebakaran (Damkar)
-                          </label>
-                          <input type="tel" class="form-control bg-light" id="set_wa_damkar" placeholder="Cth: 081234567890">
-                          <div class="form-text text-muted" style="font-size: 11px;">Kontak darurat pos Damkar area domisili.</div>
-                        </div>
+        <!-- Nomor WhatsApp Kepolisian -->
+        <div class="col-md-6">
+          <label class="form-label small text-muted fw-bold text-primary">
+            <i class="fas fa-shield-alt me-1"></i>Nomor WhatsApp Kepolisian / Polsek Terdekat
+          </label>
+          <input type="tel" class="form-control bg-light" id="set_wa_polisi" placeholder="Cth: 081234567890">
+          <div class="form-text text-muted" style="font-size: 11px;">Kontak darurat polisi jika tombol SOS dipicu.</div>
+        </div>
 
-                        <!-- Nomor WhatsApp Petugas Kebersihan -->
-                        <div class="col-md-6">
-                          <label class="form-label small text-muted fw-bold text-warning text-dark">
-                            <i class="fas fa-broom me-1 text-warning"></i>Nomor WhatsApp Petugas Kebersihan
-                          </label>
-                          <input type="tel" class="form-control bg-light" id="set_wa_kebersihan" placeholder="Cth: 081234567890">
-                          <div class="form-text text-muted" style="font-size: 11px;">Menerima pesan bantuan angkut sampah & penanganan selokan.</div>
-                        </div>
+        <!-- Nomor WhatsApp Pemadam Kebakaran -->
+        <div class="col-md-6">
+          <label class="form-label small text-muted fw-bold text-danger">
+            <i class="fas fa-fire-extinguisher me-1"></i>Nomor WhatsApp Pemadam Kebakaran (Damkar)
+          </label>
+          <input type="tel" class="form-control bg-light" id="set_wa_damkar" placeholder="Cth: 081234567890">
+          <div class="form-text text-muted" style="font-size: 11px;">Kontak darurat pos Damkar area domisili.</div>
+        </div>
 
-                        <!-- Nomor WhatsApp Tenaga Medis / Ambulans -->
-                        <div class="col-md-6">
-                          <label class="form-label small text-muted fw-bold text-info text-dark">
-                            <i class="fas fa-ambulance me-1 text-danger"></i>Nomor WhatsApp Tenaga Medis / Ambulans
-                          </label>
-                          <input type="tel" class="form-control bg-light" id="set_wa_medis" placeholder="Cth: 081234567890">
-                          <div class="form-text text-muted" style="font-size: 11px;">Kontak darurat medis/nakes lokal atau pengemudi ambulans.</div>
-                        </div>
+        <!-- Nomor WhatsApp Petugas Kebersihan -->
+        <div class="col-md-6">
+          <label class="form-label small text-muted fw-bold text-warning text-dark">
+            <i class="fas fa-broom me-1 text-warning"></i>Nomor WhatsApp Petugas Kebersihan
+          </label>
+          <input type="tel" class="form-control bg-light" id="set_wa_kebersihan" placeholder="Cth: 081234567890">
+          <div class="form-text text-muted" style="font-size: 11px;">Menerima pesan bantuan angkut sampah & penanganan selokan.</div>
+        </div>
 
-                        <!-- Kotak Status & Scan QR Railway -->
-                        <div class="col-md-12">
-                          <div class="p-3 bg-white rounded border shadow-sm text-center mt-2">
-                            <div class="d-flex align-items-center justify-content-center mb-2">
-                              <i class="fab fa-whatsapp text-success fs-4 me-2"></i>
-                              <span class="fw-bold text-dark">Status & Perangkat WhatsApp Gateway</span>
-                            </div>
-                            <p class="text-muted small mb-3">Hubungkan nomor WhatsApp pengirim untuk notifikasi otomatis. Klik tombol di bawah untuk scan QR Code.</p>
-                            <a href="https://wa-gw-production.up.railway.app/qr" target="_blank" class="btn btn-success fw-bold px-4 py-2 shadow-sm">
-                              <i class="fas fa-qrcode me-2"></i> Buka Halaman Scan QR WhatsApp
-                            </a>
-                          </div>
-                        </div>
-                      </div>
+        <!-- Nomor WhatsApp Tenaga Medis / Ambulans -->
+        <div class="col-md-6">
+          <label class="form-label small text-muted fw-bold text-info text-dark">
+            <i class="fas fa-ambulance me-1 text-danger"></i>Nomor WhatsApp Tenaga Medis / Ambulans
+          </label>
+          <input type="tel" class="form-control bg-light" id="set_wa_medis" placeholder="Cth: 081234567890">
+          <div class="form-text text-muted" style="font-size: 11px;">Kontak darurat medis/nakes lokal atau pengemudi ambulans.</div>
+        </div>
 
-                      <button type="submit" class="btn btn-success px-4 py-2 fw-bold shadow-sm" id="btn-save-api">
-                        <i class="fas fa-save me-2"></i> Simpan Konfigurasi WA Gateway
-                      </button>
-                    </form>
-                  </div>
-                </div>
-              </div>
+        <!-- Kotak Status & Scan QR GOWA STB -->
+        <div class="col-md-12">
+          <div class="p-3 bg-white rounded border shadow-sm text-center mt-2">
+            <div class="d-flex align-items-center justify-content-center mb-2">
+              <i class="fab fa-whatsapp text-success fs-4 me-2"></i>
+              <span class="fw-bold text-dark">Status & Perangkat WhatsApp Gateway </span>
+            </div>
+            <p class="text-muted small mb-3">Pilih server di atas, lalu klik tombol di bawah untuk memunculkan QR Code atau mengecek status koneksi.</p>
+            <button type="button" onclick="tampilkanQrGowa()" class="btn btn-success fw-bold px-4 py-2 shadow-sm">
+              <i class="fas fa-qrcode me-2"></i> Tampilkan Barcode Scan QR WhatsApp
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-success px-4 py-2 fw-bold shadow-sm" id="btn-save-api">
+        <i class="fas fa-save me-2"></i> Simpan Konfigurasi WA Gateway
+      </button>
+    </form>
+  </div>
+</div>
               <!-- 3. TAB PENGUMUMAN -->
               <div class="tab-pane fade" id="pane-pengumuman" role="tabpanel">
                 <div class="card shadow-sm border-0">
@@ -8169,7 +8155,7 @@
         </div>
       </div>
 
-      <!-- MODAL FORM TAMBAH / EDIT NOTULEN -->
+     <!-- MODAL FORM TAMBAH / EDIT NOTULEN -->
       <div class="modal fade" id="modalFormNotulen" aria-hidden="true" style="z-index: 1070;">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
           <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
@@ -8218,23 +8204,21 @@
                 </div>
 
                 <div class="mb-2">
-                  <label class="form-label small fw-bold">Foto Dokumentasi / Daftar Hadir (Opsional)</label>
-                  <input type="file" class="form-control rounded-3 shadow-none" id="ntl_foto_file" accept="image/*" onchange="handlePilihFotoNotulen(event)">
+                  <label class="form-label small fw-bold">Foto Dokumentasi / Daftar Hadir (Opsional - Bisa Pilih Banyak Foto)</label>
+                  <input type="file" id="ntl_foto_file" class="form-control" accept="image/*" multiple onchange="handlePilihFotoNotulen(event)">
                   <input type="hidden" id="ntl_foto" value="">
 
-                  <div id="wrapper_preview_ntl" class="mt-2 text-center" style="display: none;">
-                    <div class="position-relative d-inline-block">
-                      <img id="img_preview_ntl" src="" class="rounded-3 border shadow-sm" style="max-height: 140px; max-width: 100%; object-fit: contain;">
-                      <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 rounded-circle py-0 px-1 m-1" onclick="hapusFotoNotulen()" title="Hapus Foto">
-                        <i class="fas fa-times"></i>
-                      </button>
-                    </div>
+                  <div id="wrapper_preview_ntl" class="mt-2" style="display: none;">
+                    <div id="grid_preview_ntl" class="row g-2"></div>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill mt-2 px-3" onclick="hapusFotoNotulen()">
+                      <i class="fas fa-trash-alt me-1"></i> Hapus Semua Foto
+                    </button>
                   </div>
                 </div>
               </div>
               <div class="modal-footer bg-light border-0 py-3 px-4">
                 <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-success fw-bold rounded-pill px-4 shadow-sm">
+                <button type="submit" id="btnSubmitNotulen" class="btn btn-success fw-bold rounded-pill px-4 shadow-sm">
                   <i class="fas fa-save me-1"></i> Simpan Notulen
                 </button>
               </div>
@@ -22920,19 +22904,26 @@
         // ============================================================================
         // SISTEM BELANJA UMKM WARGA TERPADU (BERSIH DARI DUPLIKAT)
         // ============================================================================
-        
-        // 1. Variabel Sesi & Keranjang
+
+        // 1. Variabel Sesi & Keranjang (Disinkronkan ke window agar terbaca di seluruh fungsi)
         window.profilWargaAktif = JSON.parse(sessionStorage.getItem('PROFIL_WARGA_BELANJA')) || null;
-        let keranjangBelanja = JSON.parse(localStorage.getItem('KERANJANG_UMKM_WARGA')) || [];
-        window.cacheKatalogProduk = [];
-        
+        window.keranjangBelanja = JSON.parse(localStorage.getItem('KERANJANG_UMKM_WARGA')) || [];
+        let keranjangBelanja = window.keranjangBelanja;
+        window.cacheKatalogProduk = window.cacheKatalogProduk || [];
+        window.sedangBukaKeranjangUMKM = false;
+
+        function sinkronKeranjangStore_() {
+          window.keranjangBelanja = keranjangBelanja;
+          localStorage.setItem('KERANJANG_UMKM_WARGA', JSON.stringify(keranjangBelanja));
+        }
+
         // 2. Klik Ikon UMKM di Beranda: Verifikasi Kode Warga Terlebih Dahulu
-        function bukaModalKatalogPublik() {
+        window.bukaModalKatalogPublik = function() {
           if (window.profilWargaAktif && window.profilWargaAktif.nama) {
             tampilkanModalKatalog();
             return;
           }
-        
+
           Swal.fire({
             title: '<span class="fs-5 fw-bold text-success"><i class="fas fa-shield-alt me-2"></i>Verifikasi Warga</span>',
             html: `
@@ -22974,7 +22965,7 @@
               const btnEye = document.getElementById('btn_intip_kode');
               const iconEye = document.getElementById('icon_mata_kode');
               if (inp) inp.focus();
-        
+
               if (btnEye && inp && iconEye) {
                 btnEye.addEventListener('click', () => {
                   if (inp.type === 'password') {
@@ -23003,8 +22994,8 @@
               verifikasiDataWargaViaProxy(res.value);
             }
           });
-        }
-        
+        };
+
         // 3. Verifikasi Menggunakan Proxy V3 (Menyimpan Biodata + Koordinat Rumah)
         function verifikasiDataWargaViaProxy(kodeInput) {
           Swal.fire({
@@ -23013,7 +23004,7 @@
             allowOutsideClick: false,
             didOpen: () => { Swal.showLoading(); }
           });
-        
+
           google.script.run
             .withSuccessHandler(function(resWarga) {
               if (!resWarga || !resWarga.success) {
@@ -23028,7 +23019,7 @@
                 });
                 return;
               }
-        
+
               window.profilWargaAktif = {
                 nama: resWarga.data.nama,
                 alamat: resWarga.data.alamat,
@@ -23036,7 +23027,7 @@
                 koordinat: resWarga.data.koordinat || ''
               };
               sessionStorage.setItem('PROFIL_WARGA_BELANJA', JSON.stringify(window.profilWargaAktif));
-        
+
               Swal.fire({
                 icon: 'success',
                 title: 'Berhasil Masuk!',
@@ -23052,9 +23043,10 @@
             })
             .getDetailWargaByKode(kodeInput);
         }
-        
+
         // Buka Modal Etalase Produk
-        function tampilkanModalKatalog() {
+        window.tampilkanModalKatalog = function() {
+          window.sedangBukaKeranjangUMKM = false;
           const modalEl = document.getElementById('modalKatalogUMKM');
           if (modalEl) {
             const modalObj = bootstrap.Modal.getOrCreateInstance(modalEl, { focus: false });
@@ -23063,21 +23055,83 @@
           if (typeof muatKatalogPublik === 'function') {
             muatKatalogPublik();
           }
-        }
-        
+        };
+
+        // Tombol "Kembali ke Pilihan Barang" dari dalam Modal Keranjang
+        window.kembaliKeEtalaseUMKM = function() {
+          window.sedangBukaKeranjangUMKM = false;
+          const modalKeranjang = document.getElementById('modalKeranjangBelanja');
+          if (modalKeranjang) {
+            bootstrap.Modal.getOrCreateInstance(modalKeranjang).hide();
+          }
+          const modalKatalog = document.getElementById('modalKatalogUMKM');
+          if (modalKatalog) {
+            bootstrap.Modal.getOrCreateInstance(modalKatalog, { focus: false }).show();
+          }
+        };
+
+        // Reset Total Sesi Warga, Keranjang, dan Filter Saat Modal Pasar Ditutup
+        window.resetSesiPasarUMKM = function() {
+          window.profilWargaAktif = null;
+          sessionStorage.removeItem('PROFIL_WARGA_BELANJA');
+
+          keranjangBelanja = [];
+          sinkronKeranjangStore_();
+          perbaruiBadgeKeranjang();
+
+          const elCari = document.getElementById('filter-cari-produk');
+          const elKat = document.getElementById('filter-kategori-produk');
+          const elLapak = document.getElementById('filter-lapak-produk');
+          const elUrut = document.getElementById('filter-urutkan-produk');
+          if (elCari) elCari.value = '';
+          if (elKat) elKat.value = '';
+          if (elLapak) elLapak.value = '';
+          if (elUrut) elUrut.value = 'jarak_terdekat';
+        };
+
+        // Pasang listener otomatis saat modal ditutup
+        (function pasangListenerResetModalPasar() {
+          const modalKatalog = document.getElementById('modalKatalogUMKM');
+          if (modalKatalog && !modalKatalog.dataset.resetListenerAttached) {
+            modalKatalog.dataset.resetListenerAttached = 'true';
+            modalKatalog.addEventListener('hidden.bs.modal', function() {
+              if (window.sedangBukaKeranjangUMKM) return;
+              resetSesiPasarUMKM();
+            });
+          }
+
+          const modalKeranjang = document.getElementById('modalKeranjangBelanja');
+          if (modalKeranjang && !modalKeranjang.dataset.resetListenerAttached) {
+            modalKeranjang.dataset.resetListenerAttached = 'true';
+            modalKeranjang.addEventListener('hidden.bs.modal', function() {
+              if (window.sedangBukaKeranjangUMKM) {
+                window.sedangBukaKeranjangUMKM = false;
+                const katTerbuka = document.getElementById('modalKatalogUMKM')?.classList.contains('show');
+                if (!katTerbuka) {
+                  resetSesiPasarUMKM();
+                }
+              }
+            });
+          }
+        })();
+
         // 5. Tambah Produk ke Keranjang
-        function tambahKeKeranjang(idProduk, btnEl) {
-          const produk = (window.cacheKatalogProduk || []).find(p => String(p.id_produk) === String(idProduk));
+        window.tambahKeKeranjang = function(idProduk, btnEl) {
+          const sumberProduk = (Array.isArray(window.masterKatalogUMKM) && window.masterKatalogUMKM.length > 0)
+            ? window.masterKatalogUMKM
+            : (window.cacheKatalogProduk || []);
+
+          const produk = sumberProduk.find(p => String(p.id_produk) === String(idProduk));
           if (!produk) return;
-        
+
           const dataToko = produk.toko || {
             nama_lapak: produk.nama_lapak || "Lapak Warga",
             no_wa: produk.no_wa || ""
           };
-        
+
           const itemAda = keranjangBelanja.find(item => String(item.id_produk) === String(idProduk));
           if (itemAda) {
-            itemAda.qty += 1;
+            itemAda.qty = (Number(itemAda.qty) || 0) + 1;
           } else {
             keranjangBelanja.push({
               id_produk: produk.id_produk,
@@ -23087,10 +23141,10 @@
               qty: 1
             });
           }
-        
-          localStorage.setItem('KERANJANG_UMKM_WARGA', JSON.stringify(keranjangBelanja));
+
+          sinkronKeranjangStore_();
           perbaruiBadgeKeranjang();
-        
+
           if (btnEl) {
             const teksAsli = btnEl.innerHTML;
             btnEl.classList.remove('btn-success');
@@ -23102,40 +23156,68 @@
               btnEl.innerHTML = teksAsli;
             }, 700);
           }
-        }
-        
+        };
+
         // 6. Sinkronisasi Badge Keranjang
-        function perbaruiBadgeKeranjang() {
+        window.perbaruiBadgeKeranjang = function() {
           const totalItem = keranjangBelanja.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
-        
+
           const idDaftarBadge = [
             'badgeJumlahKeranjangHeader',
             'badgeJumlahKeranjangFooter',
             'badgeJumlahKeranjang'
           ];
-        
+
           idDaftarBadge.forEach(id => {
             const el = document.getElementById(id);
             if (el) el.innerText = totalItem;
           });
-        
+
           const btnFloating = document.getElementById('btnFloatingKeranjang');
           if (btnFloating) {
             btnFloating.style.display = totalItem > 0 ? 'flex' : 'none';
           }
+        };
+
+        // Helper sisipkan tombol "Kembali ke Pilihan Barang" di Modal Keranjang
+        function sisipkanTombolKembaliKeranjang_() {
+          const modalEl = document.getElementById('modalKeranjangBelanja');
+          if (!modalEl) return;
+          const modalBody = modalEl.querySelector('.modal-body');
+          if (!modalBody) return;
+
+          if (!document.getElementById('barKembaliBelanjaUMKM')) {
+            const bar = document.createElement('div');
+            bar.id = 'barKembaliBelanjaUMKM';
+            bar.className = 'mb-3';
+            bar.innerHTML = `
+              <button type="button" onclick="kembaliKeEtalaseUMKM()" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold shadow-sm">
+                <i class="fas fa-arrow-left me-1"></i> Kembali ke Pilihan Barang
+              </button>
+            `;
+            modalBody.insertBefore(bar, modalBody.firstChild);
+          }
         }
-        
+
         // 7. Buka Modal Keranjang
-        function bukaModalKeranjang() {
-          renderIsiModalKeranjang();
+        window.bukaModalKeranjang = function() {
+          window.sedangBukaKeranjangUMKM = true;
+
+          if (typeof renderIsiModalKeranjang === 'function') {
+            renderIsiModalKeranjang();
+          } else if (typeof renderIsiModalKeranjangBaru === 'function') {
+            renderIsiModalKeranjangBaru();
+          }
+          sisipkanTombolKembaliKeranjang_();
+
           const modalEl = document.getElementById('modalKeranjangBelanja');
           if (!modalEl) {
             alert("Elemen modal keranjang (#modalKeranjangBelanja) belum terpasang di halaman.");
             return;
           }
-        
+
           modalEl.style.zIndex = '1070';
-        
+
           if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
             const modalObj = bootstrap.Modal.getOrCreateInstance(modalEl);
             modalObj.show();
@@ -23143,23 +23225,41 @@
             modalEl.classList.add('show');
             modalEl.style.display = 'block';
           }
-        }
-        
+        };
+
         // 8. Kuantitas (+ / -) & Kosongkan Keranjang
-        function ubahQtyItemKeranjang(idProduk, delta) {
-          const idx = keranjangBelanja.findIndex(item => String(item.id_produk) === String(idProduk));
+        window.ubahQtyItemKeranjang = function(idProduk, delta) {
+          // Baca ulang jika array sempat kosong atau terpisah referensi
+          if (!Array.isArray(keranjangBelanja) || keranjangBelanja.length === 0) {
+            keranjangBelanja = JSON.parse(localStorage.getItem('KERANJANG_UMKM_WARGA')) || [];
+          }
+
+          const targetId = String(idProduk || '').trim();
+          const idx = keranjangBelanja.findIndex(item => String(item.id_produk || '').trim() === targetId);
           if (idx === -1) return;
-        
-          keranjangBelanja[idx].qty = (Number(keranjangBelanja[idx].qty) || 0) + delta;
-          if (keranjangBelanja[idx].qty <= 0) keranjangBelanja.splice(idx, 1);
-        
-          localStorage.setItem('KERANJANG_UMKM_WARGA', JSON.stringify(keranjangBelanja));
+
+          const qtyBaru = (Number(keranjangBelanja[idx].qty) || 1) + Number(delta);
+          if (qtyBaru <= 0) {
+            keranjangBelanja.splice(idx, 1);
+          } else {
+            keranjangBelanja[idx].qty = qtyBaru;
+          }
+
+          sinkronKeranjangStore_();
           perbaruiBadgeKeranjang();
-          renderIsiModalKeranjang();
-        }
-        
+
+          if (typeof renderIsiModalKeranjang === 'function') {
+            renderIsiModalKeranjang();
+          } else if (typeof renderIsiModalKeranjangBaru === 'function') {
+            renderIsiModalKeranjangBaru();
+          }
+          sisipkanTombolKembaliKeranjang_();
+        };
+
+        window.ubahQtyKeranjang = window.ubahQtyItemKeranjang;
+
         // Konfirmasi Kosongkan Keranjang - Versi Ringkas & Selaras Desain Portal
-        function kosongkanKeranjang() {
+        window.kosongkanKeranjang = function() {
           Swal.fire({
             width: '320px',
             padding: '1.25rem',
@@ -23180,16 +23280,16 @@
           }).then((result) => {
             if (result.isConfirmed) {
               keranjangBelanja = [];
-              localStorage.setItem('KERANJANG_UMKM_WARGA', JSON.stringify(keranjangBelanja));
-              
+              sinkronKeranjangStore_();
               perbaruiBadgeKeranjang();
-              
+
               if (typeof renderIsiModalKeranjang === 'function') {
                 renderIsiModalKeranjang();
               } else if (typeof renderIsiModalKeranjangBaru === 'function') {
                 renderIsiModalKeranjangBaru();
               }
-        
+              sisipkanTombolKembaliKeranjang_();
+
               Swal.fire({
                 width: '280px',
                 padding: '1rem',
@@ -23203,7 +23303,7 @@
               });
             }
           });
-        }
+        };
         
         // ============================================================================
         // HELPER JARAK HAVERSINE (METER / KILOMETER)
@@ -23453,31 +23553,68 @@
         }
         
         // ============================================================================
-        // 9. TAMPILAN ISI KERANJANG (DENGAN ESTIMASI ONGKIR PER LAPAK & TOMBOL GPS)
+        // 9. TAMPILAN ISI KERANJANG (DENGAN TOMBOL + / - & KEMBALI BELANJA)
         // ============================================================================
-        function renderIsiModalKeranjang() {
+        window.ubahQtyItemKeranjang = function(idProduk, delta) {
+          let listKeranjang = Array.isArray(window.keranjangBelanja) && window.keranjangBelanja.length > 0
+            ? window.keranjangBelanja
+            : (JSON.parse(localStorage.getItem('KERANJANG_UMKM_WARGA')) || []);
+
+          const targetId = String(idProduk || '').trim();
+          const idx = listKeranjang.findIndex(item => String(item.id_produk || '').trim() === targetId);
+          if (idx === -1) return;
+
+          const qtyBaru = (Number(listKeranjang[idx].qty) || 1) + Number(delta);
+          if (qtyBaru <= 0) {
+            listKeranjang.splice(idx, 1);
+          } else {
+            listKeranjang[idx].qty = qtyBaru;
+          }
+
+          keranjangBelanja = listKeranjang;
+          window.keranjangBelanja = listKeranjang;
+          localStorage.setItem('KERANJANG_UMKM_WARGA', JSON.stringify(listKeranjang));
+
+          if (typeof perbaruiBadgeKeranjang === 'function') {
+            perbaruiBadgeKeranjang();
+          }
+          renderIsiModalKeranjang();
+        };
+
+        window.renderIsiModalKeranjang = function() {
           const container = document.getElementById('isiKeranjangBelanja');
           const footerArea = document.getElementById('footerKeranjangBelanja');
           if (!container) return;
-        
-          perbaruiBadgeKeranjang();
-        
+
+          // Pastikan array selalu tersinkron dengan localStorage
+          if (!Array.isArray(keranjangBelanja) || keranjangBelanja.length === 0) {
+            keranjangBelanja = JSON.parse(localStorage.getItem('KERANJANG_UMKM_WARGA')) || [];
+          }
+          window.keranjangBelanja = keranjangBelanja;
+
+          if (typeof perbaruiBadgeKeranjang === 'function') {
+            perbaruiBadgeKeranjang();
+          }
+
           if (keranjangBelanja.length === 0) {
             container.innerHTML = `
               <div class="text-center py-5 text-muted">
                 <i class="fas fa-shopping-basket fa-3x mb-3 text-secondary opacity-50"></i>
                 <h6>Keranjang belanja masih kosong.</h6>
-                <p class="small">Silakan pilih produk warga di etalase pasar.</p>
+                <p class="small mb-3">Silakan pilih produk warga di etalase pasar.</p>
+                <button type="button" class="btn btn-success btn-sm rounded-pill px-4 fw-bold shadow-sm" onclick="kembaliKeEtalaseUMKM()">
+                  <i class="fas fa-arrow-left me-1"></i> Kembali ke Pilihan Barang
+                </button>
               </div>
             `;
             if (footerArea) footerArea.innerHTML = '';
             return;
           }
-        
+
           const profilCache = window.profilWargaAktif || JSON.parse(sessionStorage.getItem('PROFIL_WARGA_BELANJA') || '{}');
           const coordPembeli = profilCache.koordinat || '';
           const hasCoordPembeli = Boolean(parseKoordinatGPS(coordPembeli));
-        
+
           const perToko = {};
           keranjangBelanja.forEach(item => {
             const infoToko = ambilInfoTokoTerbaru(item);
@@ -23490,9 +23627,9 @@
             }
             perToko[namaToko].items.push(item);
           });
-        
+
           let html = '';
-        
+
           if (!hasCoordPembeli) {
             html += `
               <div class="alert alert-warning border-warning-subtle py-2 px-3 mb-3 d-flex align-items-center justify-content-between gap-2 rounded-3 small">
@@ -23506,25 +23643,25 @@
               </div>
             `;
           }
-        
+
           let grandTotalProduk = 0;
           let grandTotalOngkir = 0;
           const jumlahLapak = Object.keys(perToko).length;
-        
+
           for (let namaToko in perToko) {
             const dataToko = perToko[namaToko];
             let subtotalToko = 0;
-        
+
             dataToko.items.forEach(it => {
               subtotalToko += (Number(it.harga) * Number(it.qty));
             });
             grandTotalProduk += subtotalToko;
-        
+
             const coordToko = dataToko.infoToko.koordinat || '';
             const hasCoordToko = Boolean(parseKoordinatGPS(coordToko));
             const infoJarak = hitungJarakHaversine(coordPembeli, coordToko);
             const estOngkir = hitungEstimasiOngkirToko(subtotalToko, infoJarak, dataToko.infoToko.ongkir);
-        
+
             if (estOngkir.belumAdaGps) {
               if (!hasCoordPembeli) {
                 estOngkir.keterangan = 'Titik GPS rumah pembeli belum diatur';
@@ -23532,11 +23669,10 @@
                 estOngkir.keterangan = 'Titik GPS warung belum diatur penjual';
               }
             }
-        
+
             grandTotalOngkir += estOngkir.nominal;
-        
             const totalTokoDenganOngkir = subtotalToko + estOngkir.nominal;
-        
+
             const badgeJarakHeader = infoJarak
               ? `<span class="badge rounded-pill px-2 py-1" style="background-color:#e7f1ff; color:#0d6efd; border:1px solid #b6d4fe; font-size:11px;">
                    <i class="fas fa-map-marker-alt me-1"></i>${infoJarak.teks}
@@ -23544,11 +23680,11 @@
               : `<span class="badge fw-semibold px-2 py-1" style="background-color:#e8f5e9; color:#198754; border:1px solid #c8e6c9; font-size:11px;">
                    Penjual
                  </span>`;
-        
+
             const badgeNilaiOngkir = estOngkir.gratis
               ? `<span class="badge bg-success-subtle text-success border border-success-subtle">Gratis Ongkir</span>`
               : `<strong class="${estOngkir.nominal > 0 ? 'text-primary' : 'text-muted'}">${estOngkir.label}</strong>`;
-        
+
             html += `
               <div class="card mb-3 border border-light-subtle rounded-3 shadow-none overflow-hidden">
                 <div class="card-header bg-light py-2 px-3 d-flex align-items-center justify-content-between">
@@ -23558,13 +23694,14 @@
                   </div>
                   ${badgeJarakHeader}
                 </div>
-        
+
                 <div class="card-body p-3">
             `;
-        
+
             dataToko.items.forEach(it => {
               const sub = Number(it.harga) * Number(it.qty);
-        
+              const safeId = String(it.id_produk || '').replace(/'/g, "\\'");
+
               html += `
                 <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
                   <div class="me-2" style="max-width: 55%;">
@@ -23573,14 +23710,14 @@
                     <div class="fw-bold text-success" style="font-size: 12px;">Rp ${sub.toLocaleString('id-ID')}</div>
                   </div>
                   <div class="d-flex align-items-center gap-1">
-                    <button class="btn btn-outline-secondary btn-sm rounded-circle px-2 py-0" onclick="ubahQtyItemKeranjang('${it.id_produk}', -1)">-</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-circle px-2 py-0" onclick="ubahQtyItemKeranjang('${safeId}', -1)">-</button>
                     <span class="fw-bold px-2 small">${it.qty}</span>
-                    <button class="btn btn-outline-secondary btn-sm rounded-circle px-2 py-0" onclick="ubahQtyItemKeranjang('${it.id_produk}', 1)">+</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-circle px-2 py-0" onclick="ubahQtyItemKeranjang('${safeId}', 1)">+</button>
                   </div>
                 </div>
               `;
             });
-        
+
             html += `
                   <div class="pt-2 small">
                     <div class="d-flex justify-content-between align-items-center mb-1">
@@ -23603,11 +23740,11 @@
               </div>
             `;
           }
-        
+
           container.innerHTML = html;
-        
+
           const grandTotalSemua = grandTotalProduk + grandTotalOngkir;
-        
+
           if (footerArea) {
             footerArea.innerHTML = `
               <div class="w-100">
@@ -23619,12 +23756,17 @@
                     <strong class="fs-5 text-success">Rp ${grandTotalSemua.toLocaleString('id-ID')}</strong>
                     <div class="text-muted" style="font-size: 10.5px;">*Ongkir Rp 0 jika pilih Ambil Sendiri ke Lapak</div>
                   </div>
-                  <button class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="kosongkanKeranjang()">
-                    <i class="fas fa-trash-alt me-1"></i> Kosongkan
-                  </button>
+                  <div class="d-flex flex-column align-items-end gap-1">
+                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" onclick="kembaliKeEtalaseUMKM()">
+                      <i class="fas fa-arrow-left me-1"></i> Pilih Barang Lagi
+                    </button>
+                    <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="kosongkanKeranjang()">
+                      <i class="fas fa-trash-alt me-1"></i> Kosongkan
+                    </button>
+                  </div>
                 </div>
-        
-                <button class="btn btn-success btn-lg w-100 rounded-pill fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2 py-2" 
+
+                <button type="button" class="btn btn-success btn-lg w-100 rounded-pill fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2 py-2" 
                         onclick="prosesCheckoutSemuaLapak()">
                   <i class="fab fa-whatsapp fs-5"></i>
                   <span>Pesan Sekarang (${jumlahLapak} Lapak)</span>
@@ -23632,7 +23774,7 @@
               </div>
             `;
           }
-        }
+        };
         
         // ============================================================================
         // 10. CHECKOUT MULTI LAPAK TERPADU (DENGAN ONGKIR DINAMIS PER LAPAK)
@@ -23955,114 +24097,7 @@
             }
           });
         }
-        
-        // Inisialisasi awal saat halaman web dibuka
-        document.addEventListener('DOMContentLoaded', () => {
-          perbaruiBadgeKeranjang();
-        });
-        
-        function ubahQtyItemKeranjang(idProduk, delta) {
-          const idx = keranjangBelanja.findIndex(item => String(item.id_produk) === String(idProduk));
-          if (idx === -1) return;
-        
-          keranjangBelanja[idx].qty += delta;
-          if (keranjangBelanja[idx].qty <= 0) keranjangBelanja.splice(idx, 1);
-        
-          localStorage.setItem('KERANJANG_UMKM_WARGA', JSON.stringify(keranjangBelanja));
-          perbaruiBadgeKeranjang();
-          renderIsiModalKeranjang();
-        }
-        
-        // 8. Checkout: Otomatis Membawa Biodata Warga (Tanpa Menampilkan Kode Unik)
-        function prosesCheckoutToko(namaToko) {
-          const itemToko = keranjangBelanja.filter(it => {
-            const lapak = (it.toko && it.toko.nama_lapak) ? it.toko.nama_lapak : "Lapak Warga";
-            return lapak === namaToko;
-          });
-        
-          if (itemToko.length === 0) return;
-        
-          if (!window.profilWargaAktif || !window.profilWargaAktif.nama) {
-            bukaModalKatalogPublik();
-            return;
-          }
-        
-          const profil = window.profilWargaAktif;
-        
-          Swal.fire({
-            title: `<span class="fs-6 fw-bold text-success">Konfirmasi Pengantaran (${namaToko})</span>`,
-            html: `
-              <div class="text-start small mb-2 p-2 bg-light rounded border">
-                <div><b>Pemesan:</b> ${profil.nama}</div>
-                <div><b>Alamat:</b> ${profil.alamat}</div>
-                <div><b>No. HP:</b> ${profil.no_wa || '-'}</div>
-              </div>
-              <div class="text-start">
-                <label class="form-label small fw-bold mb-1">Metode Pengiriman</label>
-                <select id="checkout_metode" class="form-select form-select-sm mb-2">
-                  <option value="Diantar ke Rumah">🛵 Minta Diantar ke Rumah</option>
-                  <option value="Ambil Sendiri ke Lapak">🏪 Ambil Sendiri ke Lapak</option>
-                </select>
-                <label class="form-label small fw-bold mb-1">Catatan Tambahan (Opsional)</label>
-                <textarea id="checkout_catatan" class="form-control form-control-sm" rows="2" placeholder="Contoh: Tolong antar jam 5 sore ya..."></textarea>
-              </div>
-            `,
-            showCancelButton: true,
-            confirmButtonText: '<i class="fab fa-whatsapp me-1"></i> Kirim ke WhatsApp',
-            confirmButtonColor: '#198754',
-            cancelButtonText: 'Kembali'
-          }).then((res) => {
-            if (!res.isConfirmed) return;
-        
-            const metode = document.getElementById('checkout_metode').value;
-            const catatan = document.getElementById('checkout_catatan').value.trim();
-        
-            let totalTagihan = 0;
-            let rincianItemText = "";
-            itemToko.forEach((it, idx) => {
-              const sub = it.harga * it.qty;
-              totalTagihan += sub;
-              rincianItemText += `${idx + 1}. *${it.nama_produk}* (${it.qty}x) = Rp ${sub.toLocaleString('id-ID')}\n`;
-            });
-        
-            // Format Pesan WhatsApp: Data identitas terisi otomatis tanpa kode rahasia
-            const pesanWA = 
-        `*PESANAN BELANJA WARGA - ${namaToko.toUpperCase()}*
-        ---------------------------------------
-        Halo ${namaToko}, saya warga lingkungan ingin memesan produk berikut:
-        
-        ${rincianItemText}
-        *Total Belanja:* *Rp ${totalTagihan.toLocaleString('id-ID')}*
-        *Metode:* ${metode}
-        ${catatan ? `*Catatan:* ${catatan}\n` : ''}---------------------------------------
-        *Data Pemesan:*
-        - *Nama:* ${profil.nama}
-        - *Alamat Pengantaran:* ${profil.alamat}
-        - *Kontak Pemesan:* ${profil.no_wa || '-'}
-        - *Waktu Pesan:* ${new Date().toLocaleDateString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
-        
-        _Mohon konfirmasi ketersediaan barang dan cara pembayarannya. Terima kasih!_`;
-        
-            let noWaPenjual = (itemToko[0].toko && itemToko[0].toko.no_wa) ? String(itemToko[0].toko.no_wa) : '';
-            let nomorClean = noWaPenjual.replace(/[^0-9]/g, '');
-            if (nomorClean.startsWith('0')) nomorClean = '62' + nomorClean.slice(1);
-        
-            // Gunakan fungsi pembuka WA yang sudah ada di script Anda
-            if (typeof bukaWhatsAppManual === 'function') {
-              bukaWhatsAppManual(nomorClean, pesanWA);
-            } else {
-              const urlWA = nomorClean 
-                ? `https://wa.me/${nomorClean}?text=${encodeURIComponent(pesanWA)}`
-                : `https://wa.me/?text=${encodeURIComponent(pesanWA)}`;
-              window.open(urlWA, '_blank');
-            }
-          });
-        }
-        
-        document.addEventListener('DOMContentLoaded', () => {
-          perbaruiBadgeKeranjang();
-        });
-        
+               
         function simpanProdukUMKM(payload) {
           try {
             const sheet = initSheetDataProduk();
@@ -24990,50 +25025,50 @@
           };
         }
         
-        // Fungsi untuk merakit PWA secara dinamis dari data sheet seting
-        function setupDynamicPWA(settings) {
-          if (!settings) return;
-        
-          const appName = settings.nama_aplikasi || 'SI-GAS';
-          const appColor = settings.warna_aplikasi || '#198754';
-          const appLogo = settings.logo || 'https://cdn-icons-png.flaticon.com/512/3067/3067423.png';
-        
-          // 1. Update Judul Tab & Meta Ponsel
-          document.title = appName;
-          
-          const metaTitle = document.getElementById('pwa-meta-title');
-          if (metaTitle) metaTitle.setAttribute('content', appName);
-        
-          const metaColor = document.getElementById('pwa-theme-color');
-          if (metaColor) metaColor.setAttribute('content', appColor);
-        
-          // 2. Update Favicon & Ikon Apple
-          const pwaIcon = document.getElementById('pwa-icon');
-          if (pwaIcon) pwaIcon.href = appLogo;
-        
-          const appleIcon = document.getElementById('pwa-apple-icon');
-          if (appleIcon) appleIcon.href = appLogo;
-        
-          // 3. Generate File Manifest PWA secara Otomatis (Blob)
-          const manifestData = {
-            name: appName,
-            short_name: appName,
-            start_url: window.location.href.split('?')[0],
-            display: "standalone",
-            background_color: "#ffffff",
-            theme_color: appColor,
-            icons: [
-              { src: appLogo, sizes: "192x192", type: "image/png" },
-              { src: appLogo, sizes: "512x512", type: "image/png" }
-            ]
-          };
-        
-          const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-          const manifestUrl = URL.createObjectURL(blob);
-          
-          const manifestLink = document.getElementById('pwa-manifest');
-          if (manifestLink) manifestLink.href = manifestUrl;
-        }
+// Fungsi untuk merakit PWA secara dinamis dari data sheet seting
+function setupDynamicPWA(settings) {
+  if (!settings) return;
+
+  const appName = settings.nama_aplikasi || 'SI-GAS';
+  const appColor = settings.warna_aplikasi || '#198754';
+  const appLogo = settings.logo || 'https://cdn-icons-png.flaticon.com/512/3067/3067423.png';
+
+  // 1. Update Judul Tab & Meta Ponsel
+  document.title = appName;
+  
+  const metaTitle = document.getElementById('pwa-apple-title');
+  if (metaTitle) metaTitle.setAttribute('content', appName);
+
+  const metaColor = document.getElementById('pwa-theme-color');
+  if (metaColor) metaColor.setAttribute('content', appColor);
+
+  // 2. Update Favicon & Ikon Apple
+  const pwaIcon = document.getElementById('pwa-favicon');
+  if (pwaIcon) pwaIcon.href = appLogo;
+
+  const appleIcon = document.getElementById('pwa-apple-icon');
+  if (appleIcon) appleIcon.href = appLogo;
+
+  // 3. Generate File Manifest PWA secara Otomatis (Blob)
+  const manifestData = {
+    name: appName,
+    short_name: appName,
+    start_url: window.location.href.split('?')[0],
+    display: "standalone",
+    background_color: "#ffffff",
+    theme_color: appColor,
+    icons: [
+      { src: appLogo, sizes: "192x192", type: "image/png" },
+      { src: appLogo, sizes: "512x512", type: "image/png" }
+    ]
+  };
+
+  const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+  const manifestUrl = URL.createObjectURL(blob);
+  
+  const manifestLink = document.getElementById('pwa-manifest');
+  if (manifestLink) manifestLink.href = manifestUrl;
+}
         
         // Fungsi Terpusat Kop Surat Resmi Sesuai Format Gambar 3
         function buatKopSurat(opsi = {}) {
@@ -25801,145 +25836,71 @@
         
           tbody.innerHTML = html;
         };
-        
-        // 3. Membuka Modal Form Tambah / Edit Notulen
-        window.bukaFormNotulen = function(idNotulen = null) {
-          const modalFormEl = document.getElementById('modalFormNotulen');
-          if (!modalFormEl) {
-            alert("Elemen #modalFormNotulen belum dipasang di HTML!");
-            return;
-          }
-        
-          document.getElementById('formNotulenRapat').reset();
-          document.getElementById('ntl_id').value = '';
-          document.getElementById('ntl_foto').value = '';
-          document.getElementById('ntl_foto_file').value = '';
-          document.getElementById('wrapper_preview_ntl').style.display = 'none';
-        
-          if (idNotulen) {
-            const item = window.dataNotulenGlobal.find(n => n.id_notulen === idNotulen);
-            if (item) {
-              document.getElementById('modalFormNotulenTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Edit Notulen Rapat';
-              document.getElementById('ntl_id').value = item.id_notulen;
-              document.getElementById('ntl_tanggal').value = item.tanggal_rapat;
-              document.getElementById('ntl_waktu').value = item.waktu_rapat;
-              document.getElementById('ntl_tempat').value = item.tempat;
-              document.getElementById('ntl_agenda').value = item.agenda_rapat;
-              document.getElementById('ntl_pimpinan').value = item.pimpinan_rapat;
-              document.getElementById('ntl_pembahasan').value = item.isi_pembahasan;
-              document.getElementById('ntl_keputusan').value = item.keputusan_rapat;
-              document.getElementById('ntl_foto').value = item.foto_dokumentasi || '';
-        
-              if (item.foto_dokumentasi) {
-                document.getElementById('img_preview_ntl').src = item.foto_dokumentasi;
-                document.getElementById('wrapper_preview_ntl').style.display = 'block';
-              }
-            }
-          } else {
-            document.getElementById('modalFormNotulenTitle').innerHTML = '<i class="fas fa-plus-circle me-2"></i>Catat Notulen Rapat Baru';
-            document.getElementById('ntl_tanggal').value = new Date().toISOString().split('T')[0];
-          }
-        
-          bootstrap.Modal.getOrCreateInstance(modalFormEl, { focus: false, backdrop: 'static' }).show();
-        };
-        
-        // 4. Kompresi Foto Dokumentasi sebelum diunggah ke Drive
-        window.handlePilihFotoNotulen = function(e) {
-          const file = e.target.files[0];
-          if (!file) return;
-        
-          if (file.size > 10 * 1024 * 1024) {
-            Swal.fire('File Terlalu Besar', 'Maksimal ukuran foto adalah 10 MB', 'warning');
-            e.target.value = '';
-            return;
-          }
-        
-          const reader = new FileReader();
-          reader.onload = function(event) {
-            const img = new Image();
-            img.onload = function() {
-              const canvas = document.createElement('canvas');
-              let width = img.width;
-              let height = img.height;
-              const maxDim = 900;
-        
-              if (width > height && width > maxDim) {
-                height = Math.round((height * maxDim) / width);
-                width = maxDim;
-              } else if (height > maxDim) {
-                width = Math.round((width * maxDim) / height);
-                height = maxDim;
-              }
-        
-              canvas.width = width;
-              canvas.height = height;
-              canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-        
-              const base64Data = canvas.toDataURL('image/jpeg', 0.8);
-              document.getElementById('ntl_foto').value = base64Data;
-              document.getElementById('img_preview_ntl').src = base64Data;
-              document.getElementById('wrapper_preview_ntl').style.display = 'block';
-            };
-            img.src = event.target.result;
-          };
-          reader.readAsDataURL(file);
-        };
-        
-        window.hapusFotoNotulen = function() {
-          document.getElementById('ntl_foto_file').value = '';
-          document.getElementById('ntl_foto').value = '';
-          document.getElementById('img_preview_ntl').src = '';
-          document.getElementById('wrapper_preview_ntl').style.display = 'none';
-        };
-        
+            
         // 5. Simpan Form Notulen ke Google Sheets (Tercatat di History)
-        window.simpanFormNotulen = function(e) {
-          e.preventDefault();
-        
-          const pembuat = (typeof currentUser !== 'undefined' && (currentUser.nama || currentUser.username))
-                          ? (currentUser.nama || currentUser.username)
-                          : 'Pengurus';
-        
+       window.simpanFormNotulen = function(e) {
+          if (e) e.preventDefault();
+
+          const btnSubmit = document.getElementById('btnSubmitNotulen') || e?.target?.querySelector('button[type="submit"]');
+          if (btnSubmit) {
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Menyimpan...';
+          }
+
+          const sesiAdmin = JSON.parse(localStorage.getItem('sigas_user') || sessionStorage.getItem('sigas_user') || '{}');
+          const folderTarget = (window.appSettings && (window.appSettings.folder_dokumentasi || window.appSettings.nama_folder_drive))
+            || document.getElementById('inputNamaFolderDrive')?.value?.trim()
+            || '';
+
+          const fotoFinal = (window.listFotoNotulenTemp && window.listFotoNotulenTemp.length > 0)
+            ? JSON.stringify(window.listFotoNotulenTemp)
+            : (document.getElementById('ntl_foto')?.value || '');
+
           const payload = {
-            id_notulen:       document.getElementById('ntl_id').value.trim(),
-            tanggal_rapat:    document.getElementById('ntl_tanggal').value,
-            waktu_rapat:      document.getElementById('ntl_waktu').value.trim(),
-            tempat:           document.getElementById('ntl_tempat').value.trim(),
-            agenda_rapat:     document.getElementById('ntl_agenda').value.trim(),
-            pimpinan_rapat:   document.getElementById('ntl_pimpinan').value.trim(),
-            isi_pembahasan:   document.getElementById('ntl_pembahasan').value.trim(),
-            keputusan_rapat:  document.getElementById('ntl_keputusan').value.trim(),
-            foto_dokumentasi: document.getElementById('ntl_foto').value,
-            dibuat_oleh:      pembuat
+            id_notulen: document.getElementById('ntl_id')?.value || '',
+            tanggal_rapat: document.getElementById('ntl_tanggal')?.value || '',
+            waktu_rapat: document.getElementById('ntl_waktu')?.value || '',
+            tempat: document.getElementById('ntl_tempat')?.value || '',
+            agenda_rapat: document.getElementById('ntl_agenda')?.value || '',
+            pimpinan_rapat: document.getElementById('ntl_pimpinan')?.value || '',
+            isi_pembahasan: document.getElementById('ntl_pembahasan')?.value || '',
+            keputusan_rapat: document.getElementById('ntl_keputusan')?.value || '',
+            foto_dokumentasi: fotoFinal,
+            folder_drive: folderTarget,
+            dibuat_oleh: sesiAdmin.nama || sesiAdmin.username || 'Pengurus'
           };
-        
-          Swal.fire({
-            title: 'Menyimpan Notulen...',
-            text: 'Mohon tunggu sebentar',
-            allowOutsideClick: false,
-            didOpen: () => { Swal.showLoading(); }
-          });
-        
+
           google.script.run
             .withSuccessHandler(function(res) {
+              if (btnSubmit) {
+                btnSubmit.disabled = false;
+                btnSubmit.innerHTML = '<i class="fas fa-save me-1"></i> Simpan Notulen';
+              }
+
               if (res && res.success) {
-                const modalForm = bootstrap.Modal.getInstance(document.getElementById('modalFormNotulen'));
-                if (modalForm) modalForm.hide();
-        
+                const modalEl = document.getElementById('modalFormNotulen');
+                if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+
                 Swal.fire({
                   icon: 'success',
-                  title: 'Berhasil!',
-                  text: res.message,
-                  timer: 1500,
+                  title: 'Tersimpan!',
+                  text: res.message || 'Notulen rapat berhasil disimpan.',
+                  timer: 1600,
                   showConfirmButton: false
                 });
-                window.loadDataNotulen(false);
+
+                if (typeof muatDaftarNotulen === 'function') muatDaftarNotulen();
+                else if (typeof loadNotulenRapat === 'function') loadNotulenRapat();
               } else {
-                Swal.fire('Gagal Menyimpan', res ? res.message : 'Terjadi kesalahan', 'error');
+                Swal.fire('Gagal Menyimpan', res ? res.message : 'Terjadi kesalahan server.', 'error');
               }
             })
             .withFailureHandler(function(err) {
-              Swal.fire('Error Server', String(err), 'error');
+              if (btnSubmit) {
+                btnSubmit.disabled = false;
+                btnSubmit.innerHTML = '<i class="fas fa-save me-1"></i> Simpan Notulen';
+              }
+              Swal.fire('Error Koneksi', String(err.message || err), 'error');
             })
             .simpanNotulenRapat(payload);
         };
@@ -25989,26 +25950,202 @@
           });
         };
         
-        // 7. Membuka Modal Baca Detail Lengkap
+       // Menyimpan array daftar foto (URL lama atau Base64 baru)
+        window.listFotoNotulenTemp = [];
+
+        // Helper merender grid pratinjau multi-foto di form
+        window.renderPreviewFotoNotulen = function() {
+          const wrapper = document.getElementById('wrapper_preview_ntl');
+          const grid = document.getElementById('grid_preview_ntl');
+          const hiddenInput = document.getElementById('ntl_foto');
+
+          if (!wrapper || !grid) return;
+
+          if (!window.listFotoNotulenTemp || window.listFotoNotulenTemp.length === 0) {
+            wrapper.style.display = 'none';
+            grid.innerHTML = '';
+            if (hiddenInput) hiddenInput.value = '';
+            return;
+          }
+
+          if (hiddenInput) {
+            hiddenInput.value = JSON.stringify(window.listFotoNotulenTemp);
+          }
+
+          let html = '';
+          window.listFotoNotulenTemp.forEach((src, idx) => {
+            html += `
+              <div class="col-4 col-sm-3 position-relative">
+                <img src="${src}" class="img-fluid rounded-3 border shadow-sm w-100" style="height: 85px; object-fit: cover;">
+                <button type="button" class="btn btn-danger btn-sm rounded-circle position-absolute top-0 end-0 m-1 px-1 py-0 shadow"
+                        style="font-size: 11px; line-height: 1.4;"
+                        onclick="hapusSatuFotoNotulen(${idx})" title="Hapus foto ini">
+                  &times;
+                </button>
+              </div>
+            `;
+          });
+
+          grid.innerHTML = html;
+          wrapper.style.display = 'block';
+        };
+
+        window.hapusSatuFotoNotulen = function(index) {
+          window.listFotoNotulenTemp.splice(index, 1);
+          window.renderPreviewFotoNotulen();
+        };
+
+        // 3. Membuka Modal Form Tambah / Edit Notulen
+        window.bukaFormNotulen = function(idNotulen = null) {
+          const modalFormEl = document.getElementById('modalFormNotulen');
+          if (!modalFormEl) {
+            alert("Elemen #modalFormNotulen belum dipasang di HTML!");
+            return;
+          }
+
+          document.getElementById('formNotulenRapat').reset();
+          document.getElementById('ntl_id').value = '';
+          document.getElementById('ntl_foto').value = '';
+          document.getElementById('ntl_foto_file').value = '';
+          window.listFotoNotulenTemp = [];
+          window.renderPreviewFotoNotulen();
+
+          if (idNotulen) {
+            const item = window.dataNotulenGlobal.find(n => n.id_notulen === idNotulen);
+            if (item) {
+              document.getElementById('modalFormNotulenTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Edit Notulen Rapat';
+              document.getElementById('ntl_id').value = item.id_notulen;
+              document.getElementById('ntl_tanggal').value = item.tanggal_rapat;
+              document.getElementById('ntl_waktu').value = item.waktu_rapat;
+              document.getElementById('ntl_tempat').value = item.tempat;
+              document.getElementById('ntl_agenda').value = item.agenda_rapat;
+              document.getElementById('ntl_pimpinan').value = item.pimpinan_rapat;
+              document.getElementById('ntl_pembahasan').value = item.isi_pembahasan;
+              document.getElementById('ntl_keputusan').value = item.keputusan_rapat;
+
+              // Parse foto lama (mendukung format 1 URL maupun JSON array banyak URL)
+              if (item.foto_dokumentasi) {
+                try {
+                  const parsed = JSON.parse(item.foto_dokumentasi);
+                  window.listFotoNotulenTemp = Array.isArray(parsed) ? parsed : [item.foto_dokumentasi];
+                } catch (e) {
+                  window.listFotoNotulenTemp = String(item.foto_dokumentasi)
+                    .split(',')
+                    .map(s => s.trim())
+                    .filter(Boolean);
+                }
+                window.renderPreviewFotoNotulen();
+              }
+            }
+          } else {
+            document.getElementById('modalFormNotulenTitle').innerHTML = '<i class="fas fa-plus-circle me-2"></i>Catat Notulen Rapat Baru';
+            document.getElementById('ntl_tanggal').value = new Date().toISOString().split('T')[0];
+          }
+
+          bootstrap.Modal.getOrCreateInstance(modalFormEl, { focus: false, backdrop: 'static' }).show();
+        };
+
+        // 4. Kompresi Multi-Foto Dokumentasi sebelum diunggah ke Drive
+        window.handlePilihFotoNotulen = function(e) {
+          const files = Array.from(e.target.files || []);
+          if (files.length === 0) return;
+
+          const sisaSlot = 6 - window.listFotoNotulenTemp.length;
+          if (sisaSlot <= 0) {
+            Swal.fire('Batas Tercapai', 'Maksimal 6 foto dokumentasi per notulen rapat.', 'warning');
+            e.target.value = '';
+            return;
+          }
+
+          const filesDiproses = files.slice(0, sisaSlot);
+          if (files.length > sisaSlot) {
+            Swal.fire('Sebagian Dilewati', `Maksimal 6 foto per rapat. Hanya ${sisaSlot} foto pertama yang ditambahkan.`, 'info');
+          }
+
+          filesDiproses.forEach(file => {
+            if (file.size > 10 * 1024 * 1024) {
+              Swal.fire('File Terlalu Besar', `Foto "${file.name}" melebihi 10 MB dan dilewati.`, 'warning');
+              return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+              const img = new Image();
+              img.onload = function() {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+                const maxDim = 900;
+
+                if (width > height && width > maxDim) {
+                  height = Math.round((height * maxDim) / width);
+                  width = maxDim;
+                } else if (height > maxDim) {
+                  width = Math.round((width * maxDim) / height);
+                  height = maxDim;
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+
+                const base64Data = canvas.toDataURL('image/jpeg', 0.8);
+                window.listFotoNotulenTemp.push(base64Data);
+                window.renderPreviewFotoNotulen();
+              };
+              img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+          });
+
+          e.target.value = '';
+        };
+
+        window.hapusFotoNotulen = function() {
+          document.getElementById('ntl_foto_file').value = '';
+          window.listFotoNotulenTemp = [];
+          window.renderPreviewFotoNotulen();
+        };
+
+        // 7. Membuka Modal Baca Detail Lengkap (Mendukung Multi-Foto)
         window.lihatDetailNotulen = function(idNotulen) {
           const item = window.dataNotulenGlobal.find(n => n.id_notulen === idNotulen);
           if (!item) return;
-        
+
           let tglTampil = item.tanggal_rapat;
           try {
             const d = new Date(item.tanggal_rapat + 'T00:00:00');
             tglTampil = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
           } catch (e) {}
-        
-          const fotoHtml = item.foto_dokumentasi ? `
-            <div class="mt-3">
-              <label class="small fw-bold text-muted d-block mb-1">Dokumentasi / Daftar Hadir:</label>
-              <a href="${item.foto_dokumentasi}" target="_blank">
-                <img src="${item.foto_dokumentasi}" class="img-fluid rounded-3 border shadow-sm" style="max-height: 260px; object-fit: contain;">
-              </a>
-            </div>
-          ` : '';
-        
+
+          let daftarFoto = [];
+          if (item.foto_dokumentasi) {
+            try {
+              const parsed = JSON.parse(item.foto_dokumentasi);
+              daftarFoto = Array.isArray(parsed) ? parsed : [item.foto_dokumentasi];
+            } catch (e) {
+              daftarFoto = String(item.foto_dokumentasi).split(',').map(s => s.trim()).filter(Boolean);
+            }
+          }
+
+          let fotoHtml = '';
+          if (daftarFoto.length > 0) {
+            const gridItems = daftarFoto.map(url => `
+              <div class="${daftarFoto.length === 1 ? 'col-12' : 'col-6 col-md-4'}">
+                <a href="${url}" target="_blank">
+                  <img src="${url}" referrerpolicy="no-referrer" class="img-fluid rounded-3 border shadow-sm w-100" style="max-height: 220px; object-fit: cover;">
+                </a>
+              </div>
+            `).join('');
+
+            fotoHtml = `
+              <div class="mt-3">
+                <label class="small fw-bold text-muted d-block mb-2">Dokumentasi / Daftar Hadir (${daftarFoto.length} Foto):</label>
+                <div class="row g-2">${gridItems}</div>
+              </div>
+            `;
+          }
+
           document.getElementById('detailNotulenBody').innerHTML = `
             <div class="mb-3 pb-3 border-bottom">
               <h5 class="fw-bold text-dark mb-2">${item.agenda_rapat}</h5>
@@ -26019,92 +26156,119 @@
                 <div class="col-sm-6"><i class="fas fa-user-tie text-primary me-2"></i><b>Pimpinan:</b> ${item.pimpinan_rapat}</div>
               </div>
             </div>
-        
+
             <div class="mb-3">
               <h6 class="fw-bold small text-uppercase text-secondary mb-2">Ringkasan Pembahasan:</h6>
               <div class="p-3 bg-light rounded-3 small text-dark" style="white-space: pre-line; line-height: 1.6;">${item.isi_pembahasan}</div>
             </div>
-        
+
             <div class="mb-2">
               <h6 class="fw-bold small text-uppercase text-success mb-2"><i class="fas fa-check-circle me-1"></i>Keputusan & Kesepakatan Rapat:</h6>
               <div class="p-3 bg-success bg-opacity-10 border border-success border-opacity-25 rounded-3 small text-dark fw-medium" style="white-space: pre-line; line-height: 1.6;">${item.keputusan_rapat}</div>
             </div>
-        
+
             ${fotoHtml}
           `;
-        
+
           const btnShare = document.getElementById('btnShareNotulenWA');
           if (btnShare) {
             btnShare.onclick = () => window.bagikanNotulenWA(item.id_notulen);
           }
-        
+
           const modalDetailEl = document.getElementById('modalDetailNotulen');
           bootstrap.Modal.getOrCreateInstance(modalDetailEl, { focus: false }).show();
         };
-        
-        // 8. Bagikan Ringkasan Notulen ke WhatsApp
-        window.bagikanNotulenWA = function(idNotulen) {
-          const item = window.dataNotulenGlobal.find(n => n.id_notulen === idNotulen);
-          if (!item) return;
-        
-          const teksWA = 
-        `*NOTULEN RAPAT WARGA*
-        ---------------------------------------
-        📌 *Agenda:* ${item.agenda_rapat}
-        📅 *Tanggal:* ${item.tanggal_rapat} (${item.waktu_rapat})
-        📍 *Tempat:* ${item.tempat}
-        👤 *Pimpinan:* ${item.pimpinan_rapat}
-        ---------------------------------------
-        *Ringkasan Pembahasan:*
-        ${item.isi_pembahasan}
-        
-        *Keputusan / Kesepakatan:*
-        ${item.keputusan_rapat}
-        ---------------------------------------
-        _Arsip lengkap & dokumentasi dapat dilihat melalui Aplikasi Portal Warga._`;
-        
-          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(teksWA)}`, '_blank');
-        };
-        
-        // Mendeteksi Jenis Perangkat, OS, Browser, dan IP Publik Pengguna
-        async function ambilInfoPerangkatLogin() {
-          const ua = navigator.userAgent || '';
-        
-          // 1. Deteksi Sistem Operasi / Tipe Perangkat
-          let os = 'Perangkat Lain';
-          if (/android/i.test(ua)) os = 'Android';
-          else if (/iPad|iPhone|iPod/.test(ua)) os = 'iOS / iPhone';
-          else if (/Windows NT 10\.0/.test(ua)) os = 'Windows 10/11';
-          else if (/Windows/.test(ua)) os = 'Windows';
-          else if (/Mac OS X/.test(ua)) os = 'macOS';
-          else if (/Linux/.test(ua)) os = 'Linux';
-        
-          // 2. Deteksi Browser
-          let browser = 'Browser';
-          if (/Edg\//.test(ua)) browser = 'Edge';
-          else if (/OPR\/|Opera/.test(ua)) browser = 'Opera';
-          else if (/Chrome\//.test(ua) && !/Edg\//.test(ua)) browser = 'Chrome';
-          else if (/Firefox\//.test(ua)) browser = 'Firefox';
-          else if (/Safari\//.test(ua) && !/Chrome\//.test(ua)) browser = 'Safari';
-        
-          // 3. Ambil IP Publik (dengan timeout 2.5 detik agar tidak menghambat login)
-          let ipPublik = 'IP tidak terdeteksi';
-          try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 2500);
-            const res = await fetch('https://api.ipify.org?format=json', { signal: controller.signal });
-            clearTimeout(timer);
-            if (res.ok) {
-              const data = await res.json();
-              if (data && data.ip) ipPublik = data.ip;
-            }
-          } catch (e) {
-            // Abaikan jika gagal/offline, tetap lanjutkan login
-          }
-        
-          return `IP: ${ipPublik} | ${os} (${browser})`;
+
+function tampilkanQrGowa() {
+  const chosenDevice = document.getElementById('api_wa_device')?.value || 'Server-1';
+
+  Swal.fire({
+    title: 'Memuat QR Code WhatsApp...',
+    text: `Menghubungkan ke ${chosenDevice} di Server Whatsapp...`,
+    allowOutsideClick: false,
+    didOpen: () => Swal.showLoading()
+  });
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res || !res.success) {
+        Swal.fire('Gagal Memuat QR', (res && res.message) ? res.message : 'Server tidak merespons.', 'error');
+        return;
+      }
+
+      if (res.connected) {
+        loadGowaDevices(); // Perbarui ikon status di dropdown
+        Swal.fire({
+          icon: 'success',
+          title: 'WhatsApp Sudah Terhubung!',
+          text: res.message,
+          confirmButtonColor: '#198754'
+        });
+        return;
+      }
+
+      Swal.fire({
+        title: `Scan QR Code (${chosenDevice})`,
+        html: `
+          <div class="text-center">
+            <img src="${res.qrBase64}" alt="QR Code GOWA" class="img-fluid border rounded p-2 mb-2" style="max-width: 260px;">
+            <p class="small text-muted mb-0">Buka WhatsApp di HP > <b>Perangkat Tertaut</b> > <b>Tautkan Perangkat</b>.<br>QR berlaku sekitar ${res.duration} detik.</p>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fas fa-sync-alt me-1"></i> Muat Ulang QR',
+        cancelButtonText: 'Tutup',
+        confirmButtonColor: '#198754'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          tampilkanQrGowa();
+        } else {
+          loadGowaDevices(); // Segarkan status server di dropdown setelah modal ditutup
         }
-        
+      });
+    })
+    .withFailureHandler(function(err) {
+      Swal.fire('Error', err.message, 'error');
+    })
+    .getGowaQrCode(chosenDevice);
+}
+
+function loadGowaDevices() {
+  const selectEl = document.getElementById('api_wa_device');
+  if (!selectEl) return;
+
+  const currentVal = selectEl.value;
+  selectEl.innerHTML = '<option value="">Memuat daftar server...</option>';
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      selectEl.innerHTML = '';
+
+      if (!res || !res.success || !res.devices || res.devices.length === 0) {
+        const fallbackId = currentVal || (res && res.savedDevice) || 'Server-1';
+        const info = (res && res.debug) ? ` [${res.debug}]` : '';
+        selectEl.innerHTML = `<option value="${fallbackId}">${fallbackId}${info}</option>`;
+        return;
+      }
+
+      const activeTarget = (currentVal && currentVal !== 'Server-1') ? currentVal : (res.savedDevice || currentVal);
+      res.devices.forEach(dev => {
+        const opt = document.createElement('option');
+        opt.value = dev.id;
+        const statusIcon = dev.connected ? '🟢 Connected' : '⚪ Disconnected';
+        opt.textContent = `${dev.name} (${statusIcon})`;
+        if (dev.id === activeTarget) opt.selected = true;
+        selectEl.appendChild(opt);
+      });
+    })
+    .withFailureHandler(function(err) {
+      selectEl.innerHTML = `<option value="Server-1">Server-1 (Err: ${err.message})</option>`;
+    })
+    .getGowaDevices();
+}
+
+document.addEventListener('DOMContentLoaded', loadGowaDevices);
+   
       </script>
       <!-- Audio Player Adzan Global -->
       <audio id="audio-adzan" preload="auto">
