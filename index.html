@@ -3034,13 +3034,14 @@
                         <div class="table-responsive">
                           <table class="table table-hover align-middle" style="font-size: 0.9rem;">
                             <thead class="table-light">
-                              <tr>
-                                <th>Waktu & Admin</th>
-                                <th>Pemohon & NIK</th>
-                                <th>Jenis Surat & Nomor</th>
-                                <th>Keperluan</th>
-                              </tr>
-                            </thead>
+							<tr>
+								<th>Waktu & Admin</th>
+								<th>Pemohon & NIK</th>
+								<th>Jenis Surat & Nomor</th>
+								<th>Keperluan</th>
+								<th class="text-center">Aksi</th>
+							</tr>
+							</thead>
                             <tbody id="tbody-surat"></tbody>
                           </table>
                         </div>
@@ -14730,81 +14731,149 @@
                         });
                       }
         
-        // =====================================================
-        // SCRIPT LAYANAN SURAT OTOMATIS (DENGAN PENANGANAN ERROR)
-        // =====================================================
-        let listWargaSuratGlobal = [];
-        
-        function loadDataSurat() {
-          const sw = document.getElementById('surat_warga');
-          const tb = document.getElementById('tbody-surat');
-          const token = localStorage.getItem('sigas_token');
-        
-          if (sw) sw.innerHTML = '<option value="">-- Memuat Data Warga... --</option>';
-          if (typeof showLoading === 'function') showLoading();
-        
-          // 1. Ambil List Warga untuk Dropdown
-          google.script.run
-            .withSuccessHandler(res => {
-              if (res && res.success && Array.isArray(res.data)) {
-                listWargaSuratGlobal = res.data;
-                if (sw) {
-                  sw.innerHTML = '<option value="">-- Cari & Pilih Nama Warga --</option>';
-                  res.data.forEach(w => {
-                    sw.innerHTML += `<option value="${w.nik}">${w.nama} (NIK: ${w.nik})</option>`;
-                  });
-                }
-              } else {
-                // Fallback jika dataWargaGlobal sudah sempat dimuat di menu Data Warga
-                if (typeof dataWargaGlobal !== 'undefined' && Array.isArray(dataWargaGlobal) && dataWargaGlobal.length > 0) {
-                  listWargaSuratGlobal = dataWargaGlobal;
-                  if (sw) {
-                    sw.innerHTML = '<option value="">-- Cari & Pilih Nama Warga --</option>';
-                    dataWargaGlobal.forEach(w => {
-                      sw.innerHTML += `<option value="${w.nik}">${w.nama} (NIK: ${w.nik})</option>`;
-                    });
-                  }
-                } else if (sw) {
-                  sw.innerHTML = `<option value="">-- Gagal memuat (${res && res.message ? res.message : 'Sesi habis / Tidak ada akses'}) --</option>`;
-                }
-              }
-            })
-            .withFailureHandler(err => {
-              console.error('Error getWargaForSurat:', err);
-              if (sw) sw.innerHTML = '<option value="">-- Error server saat memuat warga --</option>';
-            })
-            .getWargaForSurat(token);
-        
-          // 2. Ambil Riwayat Surat untuk Tabel
-          google.script.run
-            .withSuccessHandler(res => {
-              if (typeof hideLoading === 'function') hideLoading();
-              if (!tb) return;
-        
-              if (res && res.success && Array.isArray(res.data)) {
-                tb.innerHTML = '';
-                if (res.data.length === 0) {
-                  tb.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">Belum ada riwayat surat</td></tr>';
-                } else {
-                  res.data.forEach(s => {
-                    tb.innerHTML += `<tr>
-                      <td><small class="text-muted">${s.tanggal}</small><br><span class="badge bg-light text-dark border"><i class="fas fa-user-edit"></i> ${s.user}</span></td>
-                      <td><b>${s.nama}</b><br><small class="text-secondary">NIK: ${s.nik}</small></td>
-                      <td><span class="badge bg-success">${s.jenis}</span><br><small class="text-muted">No: ${s.nomor}</small></td>
-                      <td>${s.keperluan}</td>
-                    </tr>`;
-                  });
-                }
-              } else {
-                tb.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-3">${res && res.message ? res.message : 'Sesi login habis atau akses ditolak. Silakan logout & login ulang.'}</td></tr>`;
-              }
-            })
-            .withFailureHandler(err => {
-              if (typeof hideLoading === 'function') hideLoading();
-              if (tb) tb.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-3">Error server: ${err.message || err}</td></tr>`;
-            })
-            .getRiwayatSurat(token);
+// =====================================================
+// SCRIPT LAYANAN SURAT OTOMATIS (DENGAN PENANGANAN ERROR)
+// =====================================================
+let listWargaSuratGlobal = [];
+let riwayatSuratGlobal = [];
+
+function loadDataSurat() {
+  const sw = document.getElementById('surat_warga');
+  const tb = document.getElementById('tbody-surat');
+  const token = localStorage.getItem('sigas_token');
+
+  if (sw) sw.innerHTML = '<option value="">-- Memuat Data Warga... --</option>';
+  if (typeof showLoading === 'function') showLoading();
+
+  // 1. Ambil List Warga untuk Dropdown
+  google.script.run
+    .withSuccessHandler(res => {
+      if (res && res.success && Array.isArray(res.data)) {
+        listWargaSuratGlobal = res.data;
+        if (sw) {
+          sw.innerHTML = '<option value="">-- Cari & Pilih Nama Warga --</option>';
+          res.data.forEach(w => {
+            sw.innerHTML += `<option value="${w.nik}">${w.nama} (NIK: ${w.nik})</option>`;
+          });
         }
+      } else {
+        if (typeof dataWargaGlobal !== 'undefined' && Array.isArray(dataWargaGlobal) && dataWargaGlobal.length > 0) {
+          listWargaSuratGlobal = dataWargaGlobal;
+          if (sw) {
+            sw.innerHTML = '<option value="">-- Cari & Pilih Nama Warga --</option>';
+            dataWargaGlobal.forEach(w => {
+              sw.innerHTML += `<option value="${w.nik}">${w.nama} (NIK: ${w.nik})</option>`;
+            });
+          }
+        } else if (sw) {
+          sw.innerHTML = `<option value="">-- Gagal memuat (${res && res.message ? res.message : 'Sesi habis / Tidak ada akses'}) --</option>`;
+        }
+      }
+    })
+    .withFailureHandler(err => {
+      console.error('Error getWargaForSurat:', err);
+      if (sw) sw.innerHTML = '<option value="">-- Error server saat memuat warga --</option>';
+    })
+    .getWargaForSurat(token);
+
+  // 2. Ambil Riwayat Surat untuk Tabel
+  google.script.run
+    .withSuccessHandler(res => {
+      if (typeof hideLoading === 'function') hideLoading();
+      if (!tb) return;
+
+      if (res && res.success && Array.isArray(res.data)) {
+        riwayatSuratGlobal = res.data;
+        tb.innerHTML = '';
+        if (res.data.length === 0) {
+          tb.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Belum ada riwayat surat</td></tr>';
+        } else {
+          res.data.forEach((s, idx) => {
+            tb.innerHTML += `<tr>
+              <td><small class="text-muted">${s.tanggal}</small><br><span class="badge bg-light text-dark border"><i class="fas fa-user-edit"></i> ${s.user}</span></td>
+              <td><b>${s.nama}</b><br><small class="text-secondary">NIK: ${s.nik}</small></td>
+              <td><span class="badge bg-success">${s.jenis}</span><br><small class="text-muted">No: ${s.nomor}</small></td>
+              <td>${s.keperluan}</td>
+              <td class="text-center text-nowrap">
+                <button type="button" class="btn btn-sm btn-info text-white me-1" onclick="aksiSuratRiwayat(${idx}, 'lihat')" title="Lihat Ringkasan Surat">
+                  <i class="fas fa-eye"></i> Lihat
+                </button>
+                <button type="button" class="btn btn-sm btn-success" onclick="aksiSuratRiwayat(${idx}, 'download')" title="Download / Cetak Ulang PDF">
+                  <i class="fas fa-download"></i> PDF
+                </button>
+              </td>
+            </tr>`;
+          });
+        }
+      } else {
+        tb.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-3">${res && res.message ? res.message : 'Sesi login habis atau akses ditolak. Silakan logout & login ulang.'}</td></tr>`;
+      }
+    })
+    .withFailureHandler(err => {
+      if (typeof hideLoading === 'function') hideLoading();
+      if (tb) tb.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-3">Error server: ${err.message || err}</td></tr>`;
+    })
+    .getRiwayatSurat(token);
+}
+
+// Fungsi Handler untuk Tombol Lihat & Download di Riwayat Surat
+function aksiSuratRiwayat(index, mode) {
+  const s = riwayatSuratGlobal[index];
+  if (!s) return;
+
+  const jenisUpper = String(s.jenis || '').toUpperCase();
+  const isPengurus = jenisUpper.includes('BANTUAN') || jenisUpper.includes('HIMBAUAN') || jenisUpper.includes('PEMBERITAHUAN') || jenisUpper.includes('PROPOSAL') || s.nik === '-';
+
+  let wargaObj = null;
+  let tujuanStr = '-';
+
+  if (isPengurus) {
+    // Ekstrak tujuan jika tersimpan dalam format "PENGURUS (Tujuan: ...)"
+    const matchTujuan = String(s.nama || '').match(/Tujuan:\s*(.+)\)/i);
+    tujuanStr = matchTujuan ? matchTujuan[1] : s.nama;
+    wargaObj = { nama: s.nama, nik: '-' };
+  } else {
+    // Cari data lengkap warga (TTL, Alamat, Pekerjaan, dll) dari list warga berdasarkan NIK
+    wargaObj = listWargaSuratGlobal.find(x => String(x.nik).trim() === String(s.nik).trim()) || {
+      nama: s.nama,
+      nik: s.nik
+    };
+  }
+
+  const payloadSurat = {
+    warga: wargaObj,
+    jenis: s.jenis,
+    keperluan: s.keperluan,
+    nomor: s.nomor,
+    tujuan: tujuanStr,
+    isPengurus: isPengurus,
+    tanggal: s.tanggal
+  };
+
+  if (mode === 'lihat') {
+    Swal.fire({
+      title: `<span class="text-success fs-5">${s.jenis}</span>`,
+      html: `
+        <div class="text-start small border rounded-3 p-3 bg-light">
+          <div class="mb-2"><b>Nomor Surat:</b><br>${s.nomor || '-'}</div>
+          <div class="mb-2"><b>Tanggal Dibuat:</b><br>${s.tanggal || '-'} (Oleh: ${s.user || '-'})</div>
+          <div class="mb-2"><b>Pemohon / Tujuan:</b><br>${s.nama} ${s.nik && s.nik !== '-' ? `(NIK: ${s.nik})` : ''}</div>
+          <div class="mb-0"><b>Isi Keperluan / Perihal:</b><br><div class="p-2 bg-white border rounded mt-1">${s.keperluan || '-'}</div></div>
+        </div>
+      `,
+      showCancelButton: true,
+      confirmButtonText: '<i class="fas fa-download me-1"></i> Download / Cetak PDF',
+      cancelButtonText: 'Tutup',
+      confirmButtonColor: '#198754'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        cetakDokumenSurat(payloadSurat);
+      }
+    });
+  } else if (mode === 'download') {
+    cetakDokumenSurat(payloadSurat);
+  }
+}
                       
                       function toggleFormSurat() {
                         const val = document.getElementById('surat_jenis').value;
@@ -15092,197 +15161,219 @@
                         }).getHasilVotingAdmin(localStorage.getItem('sigas_token'), id);
                       }
                       
-                      function cetakDokumenSurat(p) {
-                        // Fungsi kecil untuk membersihkan teks dari karakter yang berpotensi merusak HTML/Script
-                        const esc = (txt) => {
-                      if (!txt) return '';
-                      return String(txt)
-                        .replace(/&/g, "&amp;")
-                        .replace(/</g, "&lt;")
-                        .replace(/>/g, "&gt;")
-                        .replace(/"/g, "&quot;")
-                        .replace(/'/g, "&#039;");
-                        };
-                      
-                        const w = p.warga || {};
-                        const kopNama = esc(appSettings['nama_komplek'] || 'PENGURUS LINGKUNGAN');
-                        const kopAlamat = esc(appSettings['alamat'] || 'Alamat Belum Diatur');
-                        const kopDomisili = esc(appSettings['domisili'] || 'Kecamatan');
-                      
-                        const d = new Date();
-                        const tglSurat = d.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'});
-                      
-                        let isiHTML = '';
-                      
-                        if (p.isPengurus) {
-                        let teksPengurus = '';
-                        let perihal = '';
-                        let extraBodyProposal = ''; 
-                      
-                        // Gunakan 'esc()' pada variabel yang berasal dari input bebas/teks
-                        const keperluanClean = esc(p.keperluan);
-                        const nomorClean = esc(p.nomor);
-                        const tujuanClean = esc(p.tujuan);
-                      
-                        if(p.jenis === 'SURAT PERMOHONAN BANTUAN DANA') {
-                            perihal = 'Permohonan Bantuan Dana / Sponsorship';
-                            teksPengurus = `Sehubungan dengan akan diadakannya kegiatan/acara <b>${keperluanClean}</b> di lingkungan kami, maka dengan ini kami memohon bantuan dana/partisipasi dari Bapak/Ibu/Saudara/i guna kelancaran acara tersebut.`;
-                        } else if(p.jenis === 'SURAT HIMBAUAN') {
-                            perihal = 'Himbauan Lingkungan';
-                            teksPengurus = `Menindaklanjuti program lingkungan dan memperhatikan situasi terkini, yaitu terkait dengan <b>${keperluanClean}</b>, kami menghimbau kepada seluruh warga agar senantiasa berpartisipasi aktif dan menjaga ketertiban serta kenyamanan bersama.`;
-                        } else if(p.jenis === 'SURAT PEMBERITAHUAN KEGIATAN') {
-                            perihal = 'Pemberitahuan Kegiatan / Acara';
-                            teksPengurus = `Melalui surat ini, kami memberitahukan bahwa di lingkungan kami akan dilaksanakan kegiatan <b>${keperluanClean}</b>. Oleh karena itu, kami menyampaikan pemberitahuan ini sekaligus memohon dukungan keamanan dan kelancaran dari pihak terkait.`;
-                        } else if(p.jenis === 'PROPOSAL KEGIATAN / ACARA') {
-                            perihal = 'Proposal Kegiatan / Acara';
-                            teksPengurus = `Dalam rangka mempererat tali silaturahmi warga serta suksesnya penyelenggaraan agenda <b>${keperluanClean}</b>, kami selaku panitia mengajukan proposal permohonan dukungan dan partisipasi kepada Bapak/Ibu/Saudara/i.`;
-                            
-                            extraBodyProposal = `
-                              <div style="margin-top: 25px;">
-                                <h5 style="margin-bottom: 5px; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 3px;">A. Latar Belakang</h5>
-                                <p style="margin-top: 5px; text-align: justify;">Kehidupan bertetangga yang harmonis, religius, dan gotong royong memerlukan wadah kebersamaan melalui kegiatan positif yang melibatkan seluruh unsur warga di lingkungan ${kopNama}.</p>
-                                
-                                <h5 style="margin-bottom: 5px; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 3px; margin-top: 20px;">B. Maksud & Tujuan</h5>
-                                <ul style="margin-top: 5px; padding-left: 20px; text-align: justify;">
-                                  <li>Mempererat kerukunan antar warga di lingkungan ${kopNama}.</li>
-                                  <li>Menyukseskan agenda kegiatan <b>${keperluanClean}</b> dengan lancar.</li>
-                                  <li>Memberikan ruang partisipasi gotong royong bagi seluruh warga dan simpatisan.</li>
-                                </ul>
-                      
-                                <h5 style="margin-bottom: 5px; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 3px; margin-top: 20px;">C. Penutup</h5>
-                                <p style="margin-top: 5px; text-align: justify;">Demikian proposal kegiatan ini kami sampaikan. Besar harapan kami atas dukungan, bantuan, serta partisipasi aktif dari Bapak/Ibu sekalian demi kesuksesan acara ini. Atas perhatiannya kami ucapkan terima kasih.</p>
-                              </div>
-                            `;
-                        }
-                      
-                        isiHTML = `
-                          <table style="width:100%; margin-bottom: 20px;">
-                            <tr>
-                              <td style="width: 60%; vertical-align: top;">
-                                Nomor &nbsp;&nbsp;&nbsp;: ${nomorClean}<br>
-                                Lampiran : 1 Berkas Proposal<br>
-                                Perihal &nbsp;&nbsp;: <b>${perihal}</b>
-                              </td>
-                              <td style="width: 40%; vertical-align: top; text-align: right;">
-                                ${kopDomisili}, ${tglSurat}
-                              </td>
-                            </tr>
-                          </table>
-                      
-                          <div style="margin-bottom: 20px;">
-                            Kepada Yth.<br>
-                            <b>${tujuanClean}</b><br>
-                            di Tempat
-                          </div>
-                      
-                          <div class="isi" style="text-align: justify; text-indent: 40px; margin-top: 20px;">
-                            <p style="text-indent: 0;">Dengan hormat,</p>
-                            <p>${teksPengurus}</p>
-                            ${extraBodyProposal}
-                          </div>
-                      
-                          <table class="ttd" style="margin-top: 50px;">
-                            <tr>
-                              <td style="width: 50%; text-align: center;">Mengetahui,<br>Ketua RW<br><br><br><br><br><b>( ...................................... )</b></td>
-                              <td style="width: 50%; text-align: center;">Hormat Kami,<br>Ketua Panitia / RT<br><br><br><br><br><b>( ...................................... )</b></td>
-                            </tr>
-                          </table>
-                        `;
-                         } else {
-                        let teksIsi = '';
-                        const keperluanWargaClean = esc(p.keperluan);
-                        
-                        if(p.jenis === 'SURAT KETERANGAN DOMISILI') {
-                            teksIsi = `Adalah benar warga kami dan yang bersangkutan saat ini berdomisili/bertempat tinggal di alamat tersebut di atas.<br><br>Surat Keterangan ini dibuat untuk keperluan: <b>${keperluanWargaClean}</b>.`;
-                        } else if (p.jenis === 'SURAT KETERANGAN TIDAK MAMPU') {
-                            teksIsi = `Adalah benar warga kami yang bertempat tinggal di alamat tersebut di atas. Berdasarkan pengamatan kami, yang bersangkutan benar-benar tergolong keluarga <b>Kurang Mampu (Prasejahtera)</b>.<br><br>Surat Keterangan ini dibuat untuk keperluan: <b>${keperluanWargaClean}</b>.`;
-                        } else {
-                            teksIsi = `Adalah benar warga yang berdomisili di lingkungan kami dan berkelakuan baik.<br><br>Surat Pengantar ini dibuat untuk keperluan: <b>${keperluanWargaClean}</b>.`;
-                        }
-                      
-                        isiHTML = `
-                          <div class="judul">
-                            <h4>${esc(p.jenis)}</h4>
-                            <p>Nomor: ${esc(p.nomor)}</p>
-                          </div>
-                          <div class="isi">
-                            <p>Yang bertanda tangan di bawah ini Pengurus Lingkungan ${kopNama}, ${kopDomisili}, dengan ini menerangkan bahwa:</p>
-                            <table class="tabel-biodata">
-                              <tr><td style="width: 180px;">Nama Lengkap</td><td style="width: 15px;">:</td><td><b>${esc(w.nama)}</b></td></tr>
-                              <tr><td>NIK</td><td>:</td><td>${esc(w.nik)}</td></tr>
-                              <tr><td>Tempat, Tgl Lahir</td><td>:</td><td>${esc(w.tempatLahir)}, ${esc(w.tglLahir)}</td></tr>
-                              <tr><td>Jenis Kelamin</td><td>:</td><td>${esc(w.jk)}</td></tr>
-                              <tr><td>Agama</td><td>:</td><td>${esc(w.agama)}</td></tr>
-                              <tr><td>Status Perkawinan</td><td>:</td><td>${esc(w.statusPernikahan)}</td></tr>
-                              <tr><td>Alamat</td><td>:</td><td>${esc(w.alamat)}</td></tr>
-                            </table>
-                            <p>${teksIsi}</p>
-                            <p>Demikian surat ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.</p>
-                          </div>
-                          <table class="ttd">
-                            <tr>
-                              <td></td>
-                              <td style="text-align: center;">
-                                ${kopDomisili}, ${tglSurat}<br>Ketua Lingkungan / RT<br><br><br><br><br><b>( ........................................... )</b>
-                              </td>
-                            </tr>
-                          </table>
-                        `;
-                         }
-                      
-                        // CETAK HTML KESELURUHAN
-                        const htmlSurat = `
-                      <html>
-                      <head>
-                        <title>Cetak Dokumen</title>
-                        <style>
-                          body { font-family: 'Times New Roman', Times, serif; padding: 20px; color: #000; line-height: 1.5; font-size: 12pt; background: #525659;}
-                          .kertas { background: #fff; max-width: 800px; margin: 0 auto; padding: 40px 60px; box-shadow: 0 0 10px rgba(0,0,0,0.5); min-height: 1000px;}
-                          .kop { text-align: center; border-bottom: 4px double #000; padding-bottom: 10px; margin-bottom: 30px; }
-                          .kop h3 { margin: 0; font-size: 16pt; font-weight: bold; text-transform: uppercase; }
-                          .kop h2 { margin: 5px 0; font-size: 20pt; font-weight: bold; text-transform: uppercase;}
-                          .kop p { margin: 0; font-size: 11pt; }
-                          .judul { text-align: center; margin-bottom: 30px; }
-                          .judul h4 { margin: 0; text-decoration: underline; font-size: 14pt; font-weight: bold;}
-                          .judul p { margin: 5px 0 0 0; }
-                          .isi { text-align: justify; }
-                          .tabel-biodata { margin: 15px 0 15px 30px; width: 100%;}
-                          .tabel-biodata td { padding: 5px 0; vertical-align: top; }
-                          .ttd { width: 100%; margin-top: 60px; }
-                          @media print {
-                            @page { size: A4; margin: 0; }
-                            body { padding: 0; background: #fff; }
-                            .kertas { box-shadow: none; max-width: 100%; padding: 2cm; min-height: auto;}
-                            .no-print { display: none !important; }
-                          }
-                        </style>
-                      </head>
-                      <body>
-                        <div class="no-print" style="position: fixed; top: 20px; right: 20px;">
-                           <button onclick="window.print()" style="padding: 12px 25px; background: #198754; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
-                              🖨️ Cetak / Simpan PDF
-                           </button>
-                        </div>
-                        <div class="kertas">
-                          <div class="kop">
-                            <h3>PENGURUS LINGKUNGAN</h3>
-                            <h2>${kopNama}</h2>
-                            <p>${kopAlamat}, ${kopDomisili}</p>
-                          </div>
-                          ${isiHTML}
-                        </div>
-                      </body>
-                      </html>
-                        `;
-                        
-                        const blob = new Blob([htmlSurat], { type: 'text/html;charset=utf-8' });
-                        const blobUrl = URL.createObjectURL(blob);
-                        
-                        const win = window.open(blobUrl, '_blank');
-                        if (!win) {
-                      Swal.fire('Peringatan', 'Pop-up diblokir oleh browser. Harap izinkan pop-up untuk situs ini.', 'warning');
-                        }
-                      }
+function cetakDokumenSurat(p) {
+  // Fungsi kecil untuk membersihkan teks dari karakter yang berpotensi merusak HTML/Script
+  const esc = (txt) => {
+    if (!txt) return '';
+    return String(txt)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  };
+
+  const w = p.warga || {};
+  const settings = (typeof appSettings !== 'undefined' && appSettings) ? appSettings : (window.appSettings || {});
+  
+  const kopNama = esc(settings['nama_komplek'] || 'PENGURUS LINGKUNGAN');
+  const kopMotto = esc(settings['motto'] || 'Harmonis, Religius dan Gotong Royong');
+  const kopAlamat = esc(settings['alamat'] || 'Alamat Lengkap');
+  const kopDomisili = esc(settings['domisili'] || 'Kecamatan');
+  const kopLogo = settings['logo'] || '';
+
+  // Gunakan tanggal dari riwayat jika mencetak ulang arsip lama, atau tanggal hari ini jika surat baru
+  let tglSurat = '';
+  if (p.tanggal) {
+    tglSurat = esc(String(p.tanggal).split(' ')[0]);
+  } else {
+    const d = new Date();
+    tglSurat = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  let isiHTML = '';
+
+  if (p.isPengurus) {
+    let teksPengurus = '';
+    let perihal = '';
+    let extraBodyProposal = '';
+
+    const keperluanClean = esc(p.keperluan);
+    const nomorClean = esc(p.nomor);
+    const tujuanClean = esc(p.tujuan);
+
+    if (p.jenis === 'SURAT PERMOHONAN BANTUAN DANA') {
+      perihal = 'Permohonan Bantuan Dana / Sponsorship';
+      teksPengurus = `Sehubungan dengan akan diadakannya kegiatan/acara <b>${keperluanClean}</b> di lingkungan kami, maka dengan ini kami memohon bantuan dana/partisipasi dari Bapak/Ibu/Saudara/i guna kelancaran acara tersebut.`;
+    } else if (p.jenis === 'SURAT HIMBAUAN') {
+      perihal = 'Himbauan Lingkungan';
+      teksPengurus = `Menindaklanjuti program lingkungan dan memperhatikan situasi terkini, yaitu terkait dengan <b>${keperluanClean}</b>, kami menghimbau kepada seluruh warga agar senantiasa berpartisipasi aktif dan menjaga ketertiban serta kenyamanan bersama.`;
+    } else if (p.jenis === 'SURAT PEMBERITAHUAN KEGIATAN') {
+      perihal = 'Pemberitahuan Kegiatan / Acara';
+      teksPengurus = `Melalui surat ini, kami memberitahukan bahwa di lingkungan kami akan dilaksanakan kegiatan <b>${keperluanClean}</b>. Oleh karena itu, kami menyampaikan pemberitahuan ini sekaligus memohon dukungan keamanan dan kelancaran dari pihak terkait.`;
+    } else if (p.jenis === 'PROPOSAL KEGIATAN / ACARA') {
+      perihal = 'Proposal Kegiatan / Acara';
+      teksPengurus = `Dalam rangka mempererat tali silaturahmi warga serta suksesnya penyelenggaraan agenda <b>${keperluanClean}</b>, kami selaku panitia mengajukan proposal permohonan dukungan dan partisipasi kepada Bapak/Ibu/Saudara/i.`;
+
+      extraBodyProposal = `
+        <div style="margin-top: 25px;">
+          <h5 style="margin-bottom: 5px; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 3px;">A. Latar Belakang</h5>
+          <p style="margin-top: 5px; text-align: justify;">Kehidupan bertetangga yang harmonis, religius, dan gotong royong memerlukan wadah kebersamaan melalui kegiatan positif yang melibatkan seluruh unsur warga di lingkungan ${kopNama}.</p>
+          
+          <h5 style="margin-bottom: 5px; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 3px; margin-top: 20px;">B. Maksud & Tujuan</h5>
+          <ul style="margin-top: 5px; padding-left: 20px; text-align: justify;">
+            <li>Mempererat kerukunan antar warga di lingkungan ${kopNama}.</li>
+            <li>Menyukseskan agenda kegiatan <b>${keperluanClean}</b> dengan lancar.</li>
+            <li>Memberikan ruang partisipasi gotong royong bagi seluruh warga dan simpatisan.</li>
+          </ul>
+
+          <h5 style="margin-bottom: 5px; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 3px; margin-top: 20px;">C. Penutup</h5>
+          <p style="margin-top: 5px; text-align: justify;">Demikian proposal kegiatan ini kami sampaikan. Besar harapan kami atas dukungan, bantuan, serta partisipasi aktif dari Bapak/Ibu sekalian demi kesuksesan acara ini. Atas perhatiannya kami ucapkan terima kasih.</p>
+        </div>
+      `;
+    }
+
+    isiHTML = `
+      <table style="width:100%; margin-bottom: 20px;">
+        <tr>
+          <td style="width: 60%; vertical-align: top;">
+            Nomor &nbsp;&nbsp;&nbsp;: ${nomorClean}<br>
+            Lampiran : ${p.jenis === 'PROPOSAL KEGIATAN / ACARA' ? '1 Berkas Proposal' : '-'}<br>
+            Perihal &nbsp;&nbsp;: <b>${perihal}</b>
+          </td>
+          <td style="width: 40%; vertical-align: top; text-align: right;">
+            ${kopDomisili}, ${tglSurat}
+          </td>
+        </tr>
+      </table>
+
+      <div style="margin-bottom: 20px;">
+        Kepada Yth.<br>
+        <b>${tujuanClean}</b><br>
+        di Tempat
+      </div>
+
+      <div class="isi" style="text-align: justify; text-indent: 40px; margin-top: 20px;">
+        <p style="text-indent: 0;">Dengan hormat,</p>
+        <p>${teksPengurus}</p>
+        ${extraBodyProposal}
+      </div>
+
+      <table class="ttd" style="margin-top: 50px;">
+        <tr>
+          <td style="width: 50%; text-align: center;">Mengetahui,<br>Ketua RW<br><br><br><br><br><b>( ...................................... )</b></td>
+          <td style="width: 50%; text-align: center;">Hormat Kami,<br>Ketua Panitia / RT<br><br><br><br><br><b>( ...................................... )</b></td>
+        </tr>
+      </table>
+    `;
+  } else {
+    let teksIsi = '';
+    const keperluanWargaClean = esc(p.keperluan);
+
+    if (p.jenis === 'SURAT KETERANGAN DOMISILI') {
+      teksIsi = `Adalah benar warga kami dan yang bersangkutan saat ini berdomisili/bertempat tinggal di alamat tersebut di atas.<br><br>Surat Keterangan ini dibuat untuk keperluan: <b>${keperluanWargaClean}</b>.`;
+    } else if (p.jenis === 'SURAT KETERANGAN TIDAK MAMPU') {
+      teksIsi = `Adalah benar warga kami yang bertempat tinggal di alamat tersebut di atas. Berdasarkan pengamatan kami, yang bersangkutan benar-benar tergolong keluarga <b>Kurang Mampu (Prasejahtera)</b>.<br><br>Surat Keterangan ini dibuat untuk keperluan: <b>${keperluanWargaClean}</b>.`;
+    } else {
+      teksIsi = `Adalah benar warga yang berdomisili di lingkungan kami dan berkelakuan baik.<br><br>Surat Pengantar ini dibuat untuk keperluan: <b>${keperluanWargaClean}</b>.`;
+    }
+
+    isiHTML = `
+      <div class="judul">
+        <h4>${esc(p.jenis)}</h4>
+        <p>Nomor: ${esc(p.nomor)}</p>
+      </div>
+      <div class="isi">
+        <p>Yang bertanda tangan di bawah ini Pengurus Lingkungan ${kopNama}, ${kopDomisili}, dengan ini menerangkan bahwa:</p>
+        <table class="tabel-biodata">
+          <tr><td style="width: 180px;">Nama Lengkap</td><td style="width: 15px;">:</td><td><b>${esc(w.nama)}</b></td></tr>
+          <tr><td>NIK</td><td>:</td><td>${esc(w.nik)}</td></tr>
+          <tr><td>Tempat, Tgl Lahir</td><td>:</td><td>${esc(w.tempatLahir || '-')}, ${esc(w.tglLahir || '-')}</td></tr>
+          <tr><td>Jenis Kelamin</td><td>:</td><td>${esc(w.jk || '-')}</td></tr>
+          <tr><td>Agama</td><td>:</td><td>${esc(w.agama || '-')}</td></tr>
+          <tr><td>Status Perkawinan</td><td>:</td><td>${esc(w.statusPernikahan || '-')}</td></tr>
+          <tr><td>Alamat</td><td>:</td><td>${esc(w.alamat || '-')}</td></tr>
+        </table>
+        <p>${teksIsi}</p>
+        <p>Demikian surat ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.</p>
+      </div>
+      <table class="ttd">
+        <tr>
+          <td style="width: 50%;"></td>
+          <td style="width: 50%; text-align: center;">
+            ${kopDomisili}, ${tglSurat}<br>Ketua Lingkungan / RT<br><br><br><br><br><b>( ........................................... )</b>
+          </td>
+        </tr>
+      </table>
+    `;
+  }
+
+  // Susun bagian Logo di Kop Surat (tampil jika URL logo tersedia di Pengaturan)
+  const logoKopHTML = kopLogo
+    ? `<td style="width: 90px; vertical-align: middle; text-align: left;">
+         <img src="${kopLogo}" alt="Logo" style="width: 75px; height: 75px; object-fit: contain;">
+       </td>`
+    : '';
+
+  // CETAK HTML KESELURUHAN
+  const htmlSurat = `
+<html>
+<head>
+  <title>${esc(p.jenis)} - ${esc(w.nama || kopNama)}</title>
+  <style>
+    body { font-family: 'Times New Roman', Times, serif; padding: 20px; color: #000; line-height: 1.5; font-size: 12pt; background: #525659; }
+    .kertas { background: #fff; max-width: 800px; margin: 0 auto; padding: 40px 60px; box-shadow: 0 0 10px rgba(0,0,0,0.5); min-height: 1000px; }
+    .kop-table { width: 100%; border-bottom: 4px double #000; padding-bottom: 12px; margin-bottom: 30px; border-collapse: collapse; }
+    .kop-text { text-align: center; vertical-align: middle; }
+    .kop-text h2 { margin: 0; font-size: 20pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kop-text .motto { margin: 3px 0; font-size: 11.5pt; font-style: italic; }
+    .kop-text .alamat { margin: 0; font-size: 10.5pt; }
+    .judul { text-align: center; margin-bottom: 25px; }
+    .judul h4 { margin: 0; text-decoration: underline; font-size: 14pt; font-weight: bold; text-transform: uppercase; }
+    .judul p { margin: 4px 0 0 0; }
+    .isi { text-align: justify; }
+    .tabel-biodata { margin: 15px 0 15px 30px; width: 100%; }
+    .tabel-biodata td { padding: 4px 0; vertical-align: top; }
+    .ttd { width: 100%; margin-top: 50px; }
+    @media print {
+      @page { size: A4; margin: 0; }
+      body { padding: 0; background: #fff; }
+      .kertas { box-shadow: none; max-width: 100%; padding: 2cm; min-height: auto; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="position: fixed; top: 20px; right: 20px;">
+     <button onclick="window.print()" style="padding: 12px 25px; background: #198754; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+        🖨️ Cetak / Simpan PDF
+     </button>
+  </div>
+  <div class="kertas">
+    <table class="kop-table">
+      <tr>
+        ${logoKopHTML}
+        <td class="kop-text" ${kopLogo ? 'style="padding-right: 45px;"' : ''}>
+          <h2>${kopNama}</h2>
+          <p class="motto">${kopMotto}</p>
+          <p class="alamat">${kopAlamat} – ${kopDomisili}</p>
+        </td>
+      </tr>
+    </table>
+    ${isiHTML}
+  </div>
+</body>
+</html>
+  `;
+
+  const blob = new Blob([htmlSurat], { type: 'text/html;charset=utf-8' });
+  const blobUrl = URL.createObjectURL(blob);
+
+  const win = window.open(blobUrl, '_blank');
+  if (!win) {
+    Swal.fire('Peringatan', 'Pop-up diblokir oleh browser. Harap izinkan pop-up untuk situs ini.', 'warning');
+  }
+}
                       
         // ============================================================================
         // FUNGSI PENGIRIMAN VOTE PUBLIK KE SERVER (VERIFIKASI KODE UNIK)
