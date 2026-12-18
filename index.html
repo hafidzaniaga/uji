@@ -570,9 +570,7 @@
             <div>
               <h6 class="fw-bold text-muted mb-3 d-flex align-items-center flex-wrap gap-1">
                 <i class="fas fa-users text-success me-1"></i>Demografi Penduduk & Keluarga
-                <button type="button" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-muted" onclick="bukaFilterRt('demografi', this)" title="Lihat data per RT (masukkan kode unik)" style="font-size: 12px;"><i class="fas fa-filter"></i></button>
-                <span class="badge bg-success bg-opacity-10 text-success border border-success small" data-rt-badge="demografi" style="display:none;"></span>
-              <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('demografi')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="demografi" style="cursor:pointer;font-size:.65em" title="Klik untuk kembali ke semua RT" onclick="pubFilterReset('demografi')"></span></h6>
+              <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('demografi')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="demografi" style="font-size:.65em" title="RT yang ditampilkan" ></span></h6>
 
               <!-- 4 KOTAK UTAMA (JUMLAH KK, DOMISILI, NON DOMISILI, KONTRAK) -->
               <div class="row g-2 mb-2 text-center">
@@ -677,9 +675,7 @@
           <div class="card card-custom p-4 h-100">
             <h6 class="fw-bold text-dark mb-3 d-flex align-items-center flex-wrap gap-1">
               <i class="fas fa-chart-bar text-success me-1"></i>Rentang Usia & Jenis Kelamin Warga
-              <button type="button" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-muted" onclick="bukaFilterRt('usia', this)" title="Lihat data per RT (masukkan kode unik)" style="font-size: 12px;"><i class="fas fa-filter"></i></button>
-              <span class="badge bg-success bg-opacity-10 text-success border border-success small" data-rt-badge="usia" style="display:none;"></span>
-            <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('usia')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="usia" style="cursor:pointer;font-size:.65em" title="Klik untuk kembali ke semua RT" onclick="pubFilterReset('usia')"></span></h6>
+            <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('usia')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="usia" style="font-size:.65em" title="RT yang ditampilkan" ></span></h6>
             <div style="height: 230px;"><canvas id="pubChartUsia"></canvas></div>
           </div>
         </div>
@@ -690,9 +686,7 @@
             <div class="d-flex justify-content-between align-items-center mb-3">
               <h6 class="fw-bold text-dark m-0 d-flex align-items-center gap-1">
                 <i class="fas fa-wallet text-success me-1"></i>Kas PKK & Karang Taruna
-                <button type="button" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-muted" onclick="bukaFilterRt('kasOrganisasi', this)" title="Lihat data per RT (masukkan kode unik)" style="font-size: 12px;"><i class="fas fa-filter"></i></button>
-                <span class="badge bg-success bg-opacity-10 text-success border border-success small" data-rt-badge="kasOrganisasi" style="display:none;"></span>
-              <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('kasOrg')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="kasOrg" style="cursor:pointer;font-size:.65em" title="Klik untuk kembali ke semua RT" onclick="pubFilterReset('kasOrg')"></span></h6>
+              <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('kasOrg')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="kasOrg" style="font-size:.65em" title="RT yang ditampilkan" ></span></h6>
               <div>
                 <button class="btn btn-sm btn-outline-primary me-1 fw-bold rounded-pill px-3 shadow-sm" onclick="openQrisModal('kas_karta')" style="font-size: 11px;"><i class="fas fa-qrcode me-1"></i>QRIS TARKA</button>
                 <button class="btn btn-sm btn-outline-success fw-bold rounded-pill px-3 shadow-sm" onclick="openQrisModal('kas_pkk')" style="font-size: 11px;"><i class="fas fa-qrcode me-1"></i>QRIS PKK</button>
@@ -738,9 +732,7 @@
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold text-success mb-0 d-flex align-items-center gap-1">
                   <i class="fas fa-wallet me-1"></i>Arus Kas Warga
-                  <button type="button" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-muted" onclick="bukaFilterRt('kasWarga', this)" title="Lihat data per RT (masukkan kode unik)" style="font-size: 12px;"><i class="fas fa-filter"></i></button>
-                  <span class="badge bg-success bg-opacity-10 text-success border border-success small" data-rt-badge="kasWarga" style="display:none;"></span>
-                <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('kasWarga')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="kasWarga" style="cursor:pointer;font-size:.65em" title="Klik untuk kembali ke semua RT" onclick="pubFilterReset('kasWarga')"></span></h5>
+                <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('kasWarga')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="kasWarga" style="font-size:.65em" title="RT yang ditampilkan" ></span></h5>
                 <button class="btn btn-sm btn-success fw-bold px-3 rounded-pill shadow-sm" onclick="openQrisModal('kas_warga')">
                   <i class="fas fa-qrcode me-1"></i> QRIS Warga
                 </button>
@@ -785,9 +777,7 @@
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold text-primary mb-0 d-flex align-items-center gap-1">
                   <i class="fas fa-mosque me-1"></i>Arus Kas Masjid
-                  <button type="button" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-muted" onclick="bukaFilterRt('kasMasjid', this)" title="Lihat data per RT (masukkan kode unik)" style="font-size: 12px;"><i class="fas fa-filter"></i></button>
-                  <span class="badge bg-success bg-opacity-10 text-success border border-success small" data-rt-badge="kasMasjid" style="display:none;"></span>
-                <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('kasMasjid')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="kasMasjid" style="cursor:pointer;font-size:.65em" title="Klik untuk kembali ke semua RT" onclick="pubFilterReset('kasMasjid')"></span></h5>
+                <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('kasMasjid')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="kasMasjid" style="font-size:.65em" title="RT yang ditampilkan" ></span></h5>
                 <button class="btn btn-sm btn-primary fw-bold px-3 rounded-pill shadow-sm" onclick="openQrisModal('kas_masjid')">
                   <i class="fas fa-qrcode me-1"></i> QRIS Masjid
                 </button>
@@ -824,9 +814,7 @@
           <div class="card card-custom p-4 h-100 d-flex flex-column">
             <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-1">
               <i class="fas fa-shield-alt text-success me-1"></i>Jadwal Ronda Malam
-              <button type="button" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-muted" onclick="bukaFilterRt('ronda', this)" title="Lihat data per RT (masukkan kode unik)" style="font-size: 12px;"><i class="fas fa-filter"></i></button>
-              <span class="badge bg-success bg-opacity-10 text-success border border-success small" data-rt-badge="ronda" style="display:none;"></span>
-            <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('ronda')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="ronda" style="cursor:pointer;font-size:.65em" title="Klik untuk kembali ke semua RT" onclick="pubFilterReset('ronda')"></span></h5>
+            <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('ronda')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="ronda" style="font-size:.65em" title="RT yang ditampilkan" ></span></h5>
             <div class="table-responsive mb-4">
               <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
@@ -877,9 +865,7 @@
           <div class="card card-custom p-4 h-100">
             <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-1">
               <i class="fas fa-calendar-alt text-success me-1"></i>Pemberitahuan Kegiatan
-              <button type="button" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-muted" onclick="bukaFilterRt('kegiatan', this)" title="Lihat data per RT (masukkan kode unik)" style="font-size: 12px;"><i class="fas fa-filter"></i></button>
-              <span class="badge bg-success bg-opacity-10 text-success border border-success small" data-rt-badge="kegiatan" style="display:none;"></span>
-            <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('kegiatan')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="kegiatan" style="cursor:pointer;font-size:.65em" title="Klik untuk kembali ke semua RT" onclick="pubFilterReset('kegiatan')"></span></h5>
+            <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('kegiatan')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="kegiatan" style="font-size:.65em" title="RT yang ditampilkan" ></span></h5>
             <div class="table-responsive">
               <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
@@ -3700,6 +3686,17 @@
 
               <!-- 1. TAB KEUANGAN & QRIS -->
               <div class="tab-pane fade show active" id="pane-keuangan" role="tabpanel">
+                <div class="card shadow-sm border-0 mb-4"><div class="card-body p-4">
+                  <form onsubmit="saveSettingBagian(event, { 'jumlah_rt': document.getElementById('set_jumlah_rt').value, 'nomor_rt_awal': document.getElementById('set_nomor_rt_awal').value }, this)">
+                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fas fa-map-marked-alt text-success me-2"></i>Penomoran RT</h5>
+                    <div class="row g-3 mb-3">
+                      <div class="col-md-6"><label class="form-label fw-bold small">Jumlah RT</label><input type="number" class="form-control fw-bold" id="set_jumlah_rt" min="1" max="100" required></div>
+                      <div class="col-md-6"><label class="form-label fw-bold small">Nomor RT dimulai dari</label><input type="number" class="form-control fw-bold" id="set_nomor_rt_awal" min="1" max="100" required></div>
+                      <div class="col-12"><small class="text-muted">Contoh: jumlah 5 dan mulai 1 menghasilkan RT 001-005. Rentang nomor yang diizinkan 001 sampai 100. Daftar RT di dashboard, pendaftaran pengurus, dan akun mengikuti pengaturan ini.</small></div>
+                    </div>
+                    <button type="submit" class="btn btn-success fw-bold px-4"><i class="fas fa-save me-1"></i>Simpan Penomoran RT</button>
+                  </form>
+                </div></div>
                 <div class="card shadow-sm border-0 mb-4">
                   <div class="card-body p-4">
                     <!-- Form Keuangan, Iuran & Bunga Koperasi -->
@@ -6218,7 +6215,7 @@
               <label class="form-label small fw-bold">Peran / Jabatan yang Dilamar*</label>
               <input type="text" class="form-control" id="reg_pgr_role" placeholder="Cth: Seksi Keamanan / Humas / Anggota" required>
             </div>
-<div class="col-md-12"><label class="form-label small fw-bold">Jabatan*</label><input type="text" class="form-control" id="reg_pgr_jabatan" placeholder="Cth: Ketua RT / Sekretaris / Bendahara" required></div><div class="col-md-6"><label class="form-label small fw-bold">Tingkat*</label><select class="form-select" id="reg_pgr_tingkat" required onchange="document.getElementById('reg_pgr_rt_wrap').style.display=this.value==='RT'?'':'none';document.getElementById('reg_pgr_rt').required=this.value==='RT';"><option value="">-- Pilih --</option><option value="RT">RT</option><option value="RW">RW</option></select></div><div class="col-md-6" id="reg_pgr_rt_wrap" style="display:none"><label class="form-label small fw-bold">Nomor RT*</label><select class="form-select" id="reg_pgr_rt"><option value="">-- Pilih RT --</option><option value="01">RT 01</option><option value="02">RT 02</option><option value="03">RT 03</option><option value="04">RT 04</option><option value="05">RT 05</option><option value="06">RT 06</option><option value="07">RT 07</option><option value="08">RT 08</option><option value="09">RT 09</option><option value="10">RT 10</option><option value="11">RT 11</option><option value="12">RT 12</option><option value="13">RT 13</option><option value="14">RT 14</option><option value="15">RT 15</option><option value="16">RT 16</option><option value="17">RT 17</option><option value="18">RT 18</option><option value="19">RT 19</option><option value="20">RT 20</option></select></div>
+<div class="col-md-12"><label class="form-label small fw-bold">Jabatan*</label><input type="text" class="form-control" id="reg_pgr_jabatan" placeholder="Cth: Ketua RT / Sekretaris / Bendahara" required></div><div class="col-md-6"><label class="form-label small fw-bold">Tingkat*</label><select class="form-select" id="reg_pgr_tingkat" required onchange="document.getElementById('reg_pgr_rt_wrap').style.display=this.value==='RT'?'':'none';document.getElementById('reg_pgr_rt').required=this.value==='RT';"><option value="">-- Pilih --</option><option value="RT">RT</option><option value="RW">RW</option></select></div><div class="col-md-6" id="reg_pgr_rt_wrap" style="display:none"><label class="form-label small fw-bold">Nomor RT*</label><select class="form-select" id="reg_pgr_rt"><option value="">-- Pilih RT --</option></select></div>
           </div>
         </div>
         <div class="modal-footer">
@@ -6506,7 +6503,7 @@
               <label class="form-label">Nama Jabatan / Role*</label>
               <input type="text" class="form-control" id="user_role" placeholder="Cth: Seksi Keamanan" required>
             </div>
-<div class="col-md-12"><label class="form-label">Wilayah akses</label><select class="form-select" id="user_rt"><option value="">RW (semua RT)</option><option value="01">RT 01</option><option value="02">RT 02</option><option value="03">RT 03</option><option value="04">RT 04</option><option value="05">RT 05</option><option value="06">RT 06</option><option value="07">RT 07</option><option value="08">RT 08</option><option value="09">RT 09</option><option value="10">RT 10</option><option value="11">RT 11</option><option value="12">RT 12</option><option value="13">RT 13</option><option value="14">RT 14</option><option value="15">RT 15</option><option value="16">RT 16</option><option value="17">RT 17</option><option value="18">RT 18</option><option value="19">RT 19</option><option value="20">RT 20</option></select></div>
+<div class="col-md-12"><label class="form-label">Wilayah akses</label><select class="form-select" id="user_rt"><option value="">RW (semua RT)</option></select></div>
             <div class="col-md-12">
               <label class="form-label fw-bold text-success border-bottom pb-2 mb-2 w-100">Pilih Akses Menu</label>
 
@@ -13558,7 +13555,9 @@
                 let iuran = appSettings['iuran_warga'];
                 document.getElementById('set_iuran_warga').value = (iuran !== undefined && iuran !== '') ? iuran : 0;  
                 let denda = appSettings['denda_ronda'];
-                document.getElementById('set_denda_ronda').value = (denda !== undefined && denda !== '') ? denda : 0; 
+                document.getElementById('set_denda_ronda').value = (denda !== undefined && denda !== '') ? denda : 0;
+                document.getElementById('set_jumlah_rt').value = appSettings['jumlah_rt'] || 20;
+                document.getElementById('set_nomor_rt_awal').value = appSettings['nomor_rt_awal'] || 1; 
                 
                 let bungaTipe = document.getElementById('set_kop_bunga_tipe');
                 if (bungaTipe) bungaTipe.value = appSettings['koperasi_bunga_tipe'] || 'Tanpa Bunga';
@@ -26519,7 +26518,7 @@ function pubFilterTiket() { const o = {}; Object.keys(window.pubFilter).forEach(
 function pubFilterBadge() {
   document.querySelectorAll('[data-pub-badge]').forEach(el => {
     const f = window.pubFilter[el.dataset.pubBadge];
-    el.classList.toggle('d-none', !f); el.textContent = f ? 'RT ' + f.rt + ' ✕' : '';
+    el.classList.toggle('d-none', !f); el.textContent = f ? f.rt : '';
   });
 }
 function pubFilterReset(k) { delete window.pubFilter[k]; pubFilterBadge(); loadPublicData(); }
@@ -26541,6 +26540,22 @@ function pubFilterKlik(k) {
     }).withFailureHandler(e => { hideLoading(); Swal.fire('Error', String(e), 'error'); }).verifikasiKodeRt(r.value);
   });
 }
+</script>
+<script>
+function pubDaftarRt() {
+  const s = (typeof appSettings !== 'undefined' && appSettings) || {};
+  let n = parseInt(s['jumlah_rt'], 10) || 20, a = parseInt(s['nomor_rt_awal'], 10) || 1;
+  a = Math.min(Math.max(a, 1), 100); n = Math.min(Math.max(n, 1), 101 - a);
+  return Array.from({ length: n }, (_, i) => ('00' + (a + i)).slice(-3));
+}
+function pubIsiOpsiRt(id) {
+  const sel = document.getElementById(id); if (!sel) return;
+  const awal = sel.options[0] ? sel.options[0].outerHTML : '', lama = sel.value;
+  sel.innerHTML = awal + pubDaftarRt().map(r => '<option value="' + r + '">RT ' + r + '</option>').join('');
+  if (lama && !Array.from(sel.options).some(o => o.value === lama)) sel.insertAdjacentHTML('beforeend', '<option value="' + lama + '">RT ' + lama + '</option>');
+  sel.value = lama;
+}
+document.addEventListener('show.bs.modal', function () { pubIsiOpsiRt('user_rt'); pubIsiOpsiRt('reg_pgr_rt'); });
 </script>
 </body>
 </html>
