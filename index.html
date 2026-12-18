@@ -452,6 +452,7 @@
   <!-- PORTAL PUBLIK (DASHBOARD WARGA) -->
   <div id="public-page" style="display: none;">
     <div class="container py-3">
+<div class="d-flex justify-content-end align-items-center gap-2 mb-2"><label class="small fw-bold text-muted mb-0" for="pub-rt-filter"><i class="fas fa-filter me-1"></i>Tampilkan data</label><select class="form-select form-select-sm w-auto" id="pub-rt-filter" onchange="window.pubRtAktif=this.value;loadPublicData();"><option value="">Semua RT</option><option value="01">RT 01</option><option value="02">RT 02</option><option value="03">RT 03</option><option value="04">RT 04</option><option value="05">RT 05</option><option value="06">RT 06</option><option value="07">RT 07</option><option value="08">RT 08</option><option value="09">RT 09</option><option value="10">RT 10</option><option value="11">RT 11</option><option value="12">RT 12</option><option value="13">RT 13</option><option value="14">RT 14</option><option value="15">RT 15</option><option value="16">RT 16</option><option value="17">RT 17</option><option value="18">RT 18</option><option value="19">RT 19</option><option value="20">RT 20</option></select></div>
 
       <!-- BARIS 1: Header / Brand -->
       <div class="row align-items-center mb-4 pb-3 border-bottom">
@@ -6180,6 +6181,7 @@
               <label class="form-label small fw-bold">Peran / Jabatan yang Dilamar*</label>
               <input type="text" class="form-control" id="reg_pgr_role" placeholder="Cth: Seksi Keamanan / Humas / Anggota" required>
             </div>
+<div class="col-md-12"><label class="form-label small fw-bold">Jabatan*</label><input type="text" class="form-control" id="reg_pgr_jabatan" placeholder="Cth: Ketua RT / Sekretaris / Bendahara" required></div><div class="col-md-6"><label class="form-label small fw-bold">Tingkat*</label><select class="form-select" id="reg_pgr_tingkat" required onchange="document.getElementById('reg_pgr_rt_wrap').style.display=this.value==='RT'?'':'none';document.getElementById('reg_pgr_rt').required=this.value==='RT';"><option value="">-- Pilih --</option><option value="RT">RT</option><option value="RW">RW</option></select></div><div class="col-md-6" id="reg_pgr_rt_wrap" style="display:none"><label class="form-label small fw-bold">Nomor RT*</label><select class="form-select" id="reg_pgr_rt"><option value="">-- Pilih RT --</option><option value="01">RT 01</option><option value="02">RT 02</option><option value="03">RT 03</option><option value="04">RT 04</option><option value="05">RT 05</option><option value="06">RT 06</option><option value="07">RT 07</option><option value="08">RT 08</option><option value="09">RT 09</option><option value="10">RT 10</option><option value="11">RT 11</option><option value="12">RT 12</option><option value="13">RT 13</option><option value="14">RT 14</option><option value="15">RT 15</option><option value="16">RT 16</option><option value="17">RT 17</option><option value="18">RT 18</option><option value="19">RT 19</option><option value="20">RT 20</option></select></div>
           </div>
         </div>
         <div class="modal-footer">
@@ -8803,7 +8805,7 @@
                 if(document.getElementById('pub-kw-saldo-jimpitan')) document.getElementById('pub-kw-saldo-jimpitan').innerText = formatRupiah(d.kasWarga.saldoJimpitan);
                 if(document.getElementById('pub-km-saldo')) document.getElementById('pub-km-saldo').innerText = formatRupiah(d.kasMasjid.saldo);
               }
-            }).getPublicDashboardData();
+            }).getPublicDashboardData(window.pubRtAktif || '');
         
             // Sinkronisasi Running Text
             google.script.run.withSuccessHandler(res => {
@@ -8994,7 +8996,10 @@
             noWa: document.getElementById('reg_pgr_wa').value.trim(),
             username: document.getElementById('reg_pgr_username').value.trim(),
             password: document.getElementById('reg_pgr_password').value,
-            role: document.getElementById('reg_pgr_role').value.trim()
+            role: document.getElementById('reg_pgr_role').value.trim(),
+            jabatan: document.getElementById('reg_pgr_jabatan').value.trim(),
+            tingkat: document.getElementById('reg_pgr_tingkat').value,
+            rt: document.getElementById('reg_pgr_rt').value
           };
         
           const btn = document.getElementById('btn-submit-reg-pgr');
@@ -10634,7 +10639,7 @@
                 }).withFailureHandler(err => { 
                   hideLoading(); 
                   Swal.fire('Error Koneksi', 'Gagal terhubung ke server: ' + String(err), 'error');
-                }).getPublicDashboardData();
+                }).getPublicDashboardData(window.pubRtAktif || '');
               }
                       
         function renderMenu() {
