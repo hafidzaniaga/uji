@@ -4078,7 +4078,8 @@
       </button>
     </form>
   </div>
-</div>
+  </div>
+  </div>
               <!-- 3. TAB PENGUMUMAN -->
               <div class="tab-pane fade" id="pane-pengumuman" role="tabpanel">
                 <div class="card shadow-sm border-0">
@@ -4417,8 +4418,6 @@
                     </div>
                   </div>
                 </div>
-              </div>
-
             </div>
           </div>
 		  </div>
@@ -4812,6 +4811,7 @@
                     </div>
                   </div>
                 </div>
+				
               </div> <!-- Tutup tab-hak-akses -->
 
               <!-- 3. TAB HISTORY -->
@@ -6450,6 +6450,7 @@
               <label class="form-label">Nama Jabatan / Role*</label>
               <input type="text" class="form-control" id="user_role" placeholder="Cth: Seksi Keamanan" required>
             </div>
+<div class="col-md-12"><label class="form-label">Wilayah akses</label><select class="form-select" id="user_rt"><option value="">RW (semua RT)</option><option value="01">RT 01</option><option value="02">RT 02</option><option value="03">RT 03</option><option value="04">RT 04</option><option value="05">RT 05</option><option value="06">RT 06</option><option value="07">RT 07</option><option value="08">RT 08</option><option value="09">RT 09</option><option value="10">RT 10</option><option value="11">RT 11</option><option value="12">RT 12</option><option value="13">RT 13</option><option value="14">RT 14</option><option value="15">RT 15</option><option value="16">RT 16</option><option value="17">RT 17</option><option value="18">RT 18</option><option value="19">RT 19</option><option value="20">RT 20</option></select></div>
             <div class="col-md-12">
               <label class="form-label fw-bold text-success border-bottom pb-2 mb-2 w-100">Pilih Akses Menu</label>
 
@@ -8272,7 +8273,7 @@
                     method: 'POST',
                     redirect: 'follow',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: fnName, args: processedArgs })
+                    body: JSON.stringify({ action: fnName, args: processedArgs, token: localStorage.getItem('sigas_token') || '' })
                   })
                   .then(res => res.text())
                   .then(text => {
@@ -14117,6 +14118,7 @@
                       username: document.getElementById('user_username').value,
                       password: document.getElementById('user_password').value,
                       role: document.getElementById('user_role').value,
+ rt: document.getElementById('user_rt').value,
                       aksesMenu: aksesArr.join(',')
                         };
                       
@@ -15163,7 +15165,6 @@ function aksiSuratRiwayat(index, mode) {
                       }
                       
 function cetakDokumenSurat(p) {
-  // Fungsi kecil untuk membersihkan teks dari karakter yang berpotensi merusak HTML/Script
   const esc = (txt) => {
     if (!txt) return '';
     return String(txt)
@@ -15176,14 +15177,9 @@ function cetakDokumenSurat(p) {
 
   const w = p.warga || {};
   const settings = (typeof appSettings !== 'undefined' && appSettings) ? appSettings : (window.appSettings || {});
-  
-  const kopNama = esc(settings['nama_komplek'] || 'PENGURUS LINGKUNGAN');
-  const kopMotto = esc(settings['motto'] || 'Harmonis, Religius dan Gotong Royong');
-  const kopAlamat = esc(settings['alamat'] || 'Alamat Lengkap');
+  const kopNama = esc(settings['nama_aplikasi'] || settings['nama_komplek'] || 'PENGURUS LINGKUNGAN');
   const kopDomisili = esc(settings['domisili'] || 'Kecamatan');
-  const kopLogo = settings['logo'] || '';
 
-  // Gunakan tanggal dari riwayat jika mencetak ulang arsip lama, atau tanggal hari ini jika surat baru
   let tglSurat = '';
   if (p.tanggal) {
     tglSurat = esc(String(p.tanggal).split(' ')[0]);
@@ -15193,8 +15189,12 @@ function cetakDokumenSurat(p) {
   }
 
   let isiHTML = '';
+  let kopSuratHTML = '';
 
   if (p.isPengurus) {
+    // Surat Pengurus tidak memakai judul tengah di bawah kop, langsung blok Nomor/Perihal
+    kopSuratHTML = buatKopSurat();
+
     let teksPengurus = '';
     let perihal = '';
     let extraBodyProposal = '';
@@ -15268,6 +15268,12 @@ function cetakDokumenSurat(p) {
       </table>
     `;
   } else {
+    // Surat Warga: langsung passing judul surat & nomor surat ke buatKopSurat()
+    kopSuratHTML = buatKopSurat({
+      judul: p.jenis,
+      nomorSurat: p.nomor
+    });
+
     let teksIsi = '';
     const keperluanWargaClean = esc(p.keperluan);
 
@@ -15280,11 +15286,7 @@ function cetakDokumenSurat(p) {
     }
 
     isiHTML = `
-      <div class="judul">
-        <h4>${esc(p.jenis)}</h4>
-        <p>Nomor: ${esc(p.nomor)}</p>
-      </div>
-      <div class="isi">
+      <div class="isi" style="margin-top: 20px;">
         <p>Yang bertanda tangan di bawah ini Pengurus Lingkungan ${kopNama}, ${kopDomisili}, dengan ini menerangkan bahwa:</p>
         <table class="tabel-biodata">
           <tr><td style="width: 180px;">Nama Lengkap</td><td style="width: 15px;">:</td><td><b>${esc(w.nama)}</b></td></tr>
@@ -15309,14 +15311,6 @@ function cetakDokumenSurat(p) {
     `;
   }
 
-  // Susun bagian Logo di Kop Surat (tampil jika URL logo tersedia di Pengaturan)
-  const logoKopHTML = kopLogo
-    ? `<td style="width: 90px; vertical-align: middle; text-align: left;">
-         <img src="${kopLogo}" alt="Logo" style="width: 75px; height: 75px; object-fit: contain;">
-       </td>`
-    : '';
-
-  // CETAK HTML KESELURUHAN
   const htmlSurat = `
 <html>
 <head>
@@ -15324,14 +15318,6 @@ function cetakDokumenSurat(p) {
   <style>
     body { font-family: 'Times New Roman', Times, serif; padding: 20px; color: #000; line-height: 1.5; font-size: 12pt; background: #525659; }
     .kertas { background: #fff; max-width: 800px; margin: 0 auto; padding: 40px 60px; box-shadow: 0 0 10px rgba(0,0,0,0.5); min-height: 1000px; }
-    .kop-table { width: 100%; border-bottom: 4px double #000; padding-bottom: 12px; margin-bottom: 30px; border-collapse: collapse; }
-    .kop-text { text-align: center; vertical-align: middle; }
-    .kop-text h2 { margin: 0; font-size: 20pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
-    .kop-text .motto { margin: 3px 0; font-size: 11.5pt; font-style: italic; }
-    .kop-text .alamat { margin: 0; font-size: 10.5pt; }
-    .judul { text-align: center; margin-bottom: 25px; }
-    .judul h4 { margin: 0; text-decoration: underline; font-size: 14pt; font-weight: bold; text-transform: uppercase; }
-    .judul p { margin: 4px 0 0 0; }
     .isi { text-align: justify; }
     .tabel-biodata { margin: 15px 0 15px 30px; width: 100%; }
     .tabel-biodata td { padding: 4px 0; vertical-align: top; }
@@ -15351,16 +15337,7 @@ function cetakDokumenSurat(p) {
      </button>
   </div>
   <div class="kertas">
-    <table class="kop-table">
-      <tr>
-        ${logoKopHTML}
-        <td class="kop-text" ${kopLogo ? 'style="padding-right: 45px;"' : ''}>
-          <h2>${kopNama}</h2>
-          <p class="motto">${kopMotto}</p>
-          <p class="alamat">${kopAlamat} – ${kopDomisili}</p>
-        </td>
-      </tr>
-    </table>
+    ${kopSuratHTML}
     ${isiHTML}
   </div>
 </body>
@@ -26366,5 +26343,17 @@ document.addEventListener('DOMContentLoaded', loadGowaDevices);
       <audio id="audio-adzan" preload="auto">
         <source src="https://cdn.aladhan.com/audio/adhans/makkah.mp3" type="audio/mpeg">
       </audio>
+<script>
+document.getElementById('modalUser').addEventListener('show.bs.modal', function () {
+  const sel = document.getElementById('user_rt'), id = document.getElementById('user_id_edit').value;
+  const btn = this.querySelector('[type="submit"]');
+  sel.value = '';
+  if (!id) { if (btn) btn.disabled = false; return; }
+  if (btn) btn.disabled = true; // cegah RT tertimpa sebelum termuat
+  google.script.run.withSuccessHandler(function (r) {
+    if (r && r.success) { sel.value = r.data || ''; if (btn) btn.disabled = false; }
+  }).getRtAkun(localStorage.getItem('sigas_token'), id);
+});
+</script>
 </body>
 </html>
