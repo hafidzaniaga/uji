@@ -452,14 +452,6 @@
   <!-- PORTAL PUBLIK (DASHBOARD WARGA) -->
   <div id="public-page" style="display: none;">
     <div class="container py-3">
-<div class="d-flex flex-wrap justify-content-end align-items-center gap-2 mb-2">
-              <label class="small fw-bold text-muted mb-0" for="pub-kode-warga"><i class="fas fa-filter me-1"></i>Lihat data RT</label>
-              <input type="password" class="form-control form-control-sm text-uppercase fw-bold" style="width: 110px; letter-spacing: 2px;" id="pub-kode-warga" maxlength="6" placeholder="Kode unik" autocomplete="off" oninput="this.value=this.value.toUpperCase()">
-              <button type="button" class="btn btn-sm btn-success fw-bold" onclick="cekRtWargaPublik(this)"><i class="fas fa-search me-1"></i>Cek RT</button>
-              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="resetRtPublik()">Semua RT</button>
-              <span class="small text-muted" id="pub-rt-info">Menampilkan seluruh RW</span>
-            </div>
-
       <!-- BARIS 1: Header / Brand -->
       <div class="row align-items-center mb-4 pb-3 border-bottom">
         <div class="col-12 d-flex align-items-center justify-content-between flex-wrap gap-2">
@@ -576,7 +568,11 @@
         <div class="col-lg-7">
           <div class="card card-custom p-4 h-100 d-flex flex-column justify-content-between">
             <div>
-              <h6 class="fw-bold text-muted mb-3"><i class="fas fa-users text-success me-2"></i>Demografi Penduduk & Keluarga</h6>
+              <h6 class="fw-bold text-muted mb-3 d-flex align-items-center flex-wrap gap-1">
+                <i class="fas fa-users text-success me-1"></i>Demografi Penduduk & Keluarga
+                <button type="button" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-muted" onclick="bukaFilterRt('demografi', this)" title="Lihat data per RT (masukkan kode unik)" style="font-size: 12px;"><i class="fas fa-filter"></i></button>
+                <span class="badge bg-success bg-opacity-10 text-success border border-success small" data-rt-badge="demografi" style="display:none;"></span>
+              <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('demografi')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="demografi" style="cursor:pointer;font-size:.65em" title="Klik untuk kembali ke semua RT" onclick="pubFilterReset('demografi')"></span></h6>
 
               <!-- 4 KOTAK UTAMA (JUMLAH KK, DOMISILI, NON DOMISILI, KONTRAK) -->
               <div class="row g-2 mb-2 text-center">
@@ -679,7 +675,11 @@
         <!-- Kolom Kiri: Grafik Batang Bertumpuk (Usia & Jenis Kelamin) -->
         <div class="col-lg-6">
           <div class="card card-custom p-4 h-100">
-            <h6 class="fw-bold text-dark mb-3"><i class="fas fa-chart-bar text-success me-2"></i>Rentang Usia & Jenis Kelamin Warga</h6>
+            <h6 class="fw-bold text-dark mb-3 d-flex align-items-center flex-wrap gap-1">
+              <i class="fas fa-chart-bar text-success me-1"></i>Rentang Usia & Jenis Kelamin Warga
+              <button type="button" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-muted" onclick="bukaFilterRt('usia', this)" title="Lihat data per RT (masukkan kode unik)" style="font-size: 12px;"><i class="fas fa-filter"></i></button>
+              <span class="badge bg-success bg-opacity-10 text-success border border-success small" data-rt-badge="usia" style="display:none;"></span>
+            <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('usia')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="usia" style="cursor:pointer;font-size:.65em" title="Klik untuk kembali ke semua RT" onclick="pubFilterReset('usia')"></span></h6>
             <div style="height: 230px;"><canvas id="pubChartUsia"></canvas></div>
           </div>
         </div>
@@ -688,9 +688,11 @@
         <div class="col-lg-6">
           <div class="card card-custom p-4 h-100 border-0 shadow-sm rounded-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h6 class="fw-bold text-dark m-0">
-                <i class="fas fa-wallet text-success me-2"></i>Kas PKK & Karang Taruna
-              </h6>
+              <h6 class="fw-bold text-dark m-0 d-flex align-items-center gap-1">
+                <i class="fas fa-wallet text-success me-1"></i>Kas PKK & Karang Taruna
+                <button type="button" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-muted" onclick="bukaFilterRt('kasOrganisasi', this)" title="Lihat data per RT (masukkan kode unik)" style="font-size: 12px;"><i class="fas fa-filter"></i></button>
+                <span class="badge bg-success bg-opacity-10 text-success border border-success small" data-rt-badge="kasOrganisasi" style="display:none;"></span>
+              <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('kasOrg')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="kasOrg" style="cursor:pointer;font-size:.65em" title="Klik untuk kembali ke semua RT" onclick="pubFilterReset('kasOrg')"></span></h6>
               <div>
                 <button class="btn btn-sm btn-outline-primary me-1 fw-bold rounded-pill px-3 shadow-sm" onclick="openQrisModal('kas_karta')" style="font-size: 11px;"><i class="fas fa-qrcode me-1"></i>QRIS TARKA</button>
                 <button class="btn btn-sm btn-outline-success fw-bold rounded-pill px-3 shadow-sm" onclick="openQrisModal('kas_pkk')" style="font-size: 11px;"><i class="fas fa-qrcode me-1"></i>QRIS PKK</button>
@@ -734,7 +736,11 @@
           <div class="card card-custom p-4 border-start border-success border-5 h-100 d-flex flex-column justify-content-between">
             <div>
               <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold text-success mb-0"><i class="fas fa-wallet me-2"></i>Arus Kas Warga</h5>
+                <h5 class="fw-bold text-success mb-0 d-flex align-items-center gap-1">
+                  <i class="fas fa-wallet me-1"></i>Arus Kas Warga
+                  <button type="button" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-muted" onclick="bukaFilterRt('kasWarga', this)" title="Lihat data per RT (masukkan kode unik)" style="font-size: 12px;"><i class="fas fa-filter"></i></button>
+                  <span class="badge bg-success bg-opacity-10 text-success border border-success small" data-rt-badge="kasWarga" style="display:none;"></span>
+                <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('kasWarga')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="kasWarga" style="cursor:pointer;font-size:.65em" title="Klik untuk kembali ke semua RT" onclick="pubFilterReset('kasWarga')"></span></h5>
                 <button class="btn btn-sm btn-success fw-bold px-3 rounded-pill shadow-sm" onclick="openQrisModal('kas_warga')">
                   <i class="fas fa-qrcode me-1"></i> QRIS Warga
                 </button>
@@ -777,7 +783,11 @@
           <div class="card card-custom p-4 border-start border-primary border-5 h-100 d-flex flex-column justify-content-between">
             <div>
               <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold text-primary mb-0"><i class="fas fa-mosque me-2"></i>Arus Kas Masjid</h5>
+                <h5 class="fw-bold text-primary mb-0 d-flex align-items-center gap-1">
+                  <i class="fas fa-mosque me-1"></i>Arus Kas Masjid
+                  <button type="button" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-muted" onclick="bukaFilterRt('kasMasjid', this)" title="Lihat data per RT (masukkan kode unik)" style="font-size: 12px;"><i class="fas fa-filter"></i></button>
+                  <span class="badge bg-success bg-opacity-10 text-success border border-success small" data-rt-badge="kasMasjid" style="display:none;"></span>
+                <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('kasMasjid')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="kasMasjid" style="cursor:pointer;font-size:.65em" title="Klik untuk kembali ke semua RT" onclick="pubFilterReset('kasMasjid')"></span></h5>
                 <button class="btn btn-sm btn-primary fw-bold px-3 rounded-pill shadow-sm" onclick="openQrisModal('kas_masjid')">
                   <i class="fas fa-qrcode me-1"></i> QRIS Masjid
                 </button>
@@ -812,9 +822,11 @@
         <!-- 1. Kolom jadwal ronda -->
         <div class="col-lg-6" id="kolom-jadwal-ronda">
           <div class="card card-custom p-4 h-100 d-flex flex-column">
-            <h5 class="fw-bold text-dark mb-3">
-              <i class="fas fa-shield-alt text-success me-2"></i>Jadwal Ronda Malam
-            </h5>
+            <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-1">
+              <i class="fas fa-shield-alt text-success me-1"></i>Jadwal Ronda Malam
+              <button type="button" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-muted" onclick="bukaFilterRt('ronda', this)" title="Lihat data per RT (masukkan kode unik)" style="font-size: 12px;"><i class="fas fa-filter"></i></button>
+              <span class="badge bg-success bg-opacity-10 text-success border border-success small" data-rt-badge="ronda" style="display:none;"></span>
+            <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('ronda')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="ronda" style="cursor:pointer;font-size:.65em" title="Klik untuk kembali ke semua RT" onclick="pubFilterReset('ronda')"></span></h5>
             <div class="table-responsive mb-4">
               <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
@@ -863,9 +875,11 @@
         <!-- 2. Kolom pemberitahuan kegiatan -->
         <div class="col-lg-6" id="kolom-pemberitahuan-kegiatan">
           <div class="card card-custom p-4 h-100">
-            <h5 class="fw-bold text-dark mb-3">
-              <i class="fas fa-calendar-alt text-success me-2"></i>Pemberitahuan Kegiatan
-            </h5>
+            <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-1">
+              <i class="fas fa-calendar-alt text-success me-1"></i>Pemberitahuan Kegiatan
+              <button type="button" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-muted" onclick="bukaFilterRt('kegiatan', this)" title="Lihat data per RT (masukkan kode unik)" style="font-size: 12px;"><i class="fas fa-filter"></i></button>
+              <span class="badge bg-success bg-opacity-10 text-success border border-success small" data-rt-badge="kegiatan" style="display:none;"></span>
+            <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-secondary" title="Lihat data per RT" onclick="pubFilterKlik('kegiatan')"><i class="fas fa-filter" style="font-size:.8em"></i></button><span class="badge bg-success-subtle text-success border ms-1 d-none" data-pub-badge="kegiatan" style="cursor:pointer;font-size:.65em" title="Klik untuk kembali ke semua RT" onclick="pubFilterReset('kegiatan')"></span></h5>
             <div class="table-responsive">
               <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
@@ -8787,7 +8801,7 @@
                 if(document.getElementById('pub-kw-saldo-jimpitan')) document.getElementById('pub-kw-saldo-jimpitan').innerText = formatRupiah(d.kasWarga.saldoJimpitan);
                 if(document.getElementById('pub-km-saldo')) document.getElementById('pub-km-saldo').innerText = formatRupiah(d.kasMasjid.saldo);
               }
-            }).getPublicDashboardData(window.pubRtAktif || '');
+            }).getPublicDashboardData(pubFilterTiket());
         
             // Sinkronisasi Running Text
             google.script.run.withSuccessHandler(res => {
@@ -10395,41 +10409,70 @@
                           sidebar.classList.toggle('active');
                       }
                       
-                      // Cari RT berdasarkan kode unik warga, lalu tampilkan data RT tersebut.
-                      function cekRtWargaPublik(tombol) {
-                        const el = document.getElementById('pub-kode-warga');
-                        const kode = ((el && el.value) || '').trim().toUpperCase();
-                        if (kode.length !== 6) {
-                          if (window.Swal) Swal.fire('Peringatan', 'Masukkan Kode Unik Warga yang terdiri dari 6 karakter.', 'warning');
+                      // Ikon filter kecil per kartu: klik -> isi kode unik -> data mengikuti RT warga tersebut.
+                      // Tombol "Semua RT" pada dialog mengembalikan tampilan ke seluruh RW.
+                      function tampilkanBadgeRt(rt) {
+                        document.querySelectorAll('[data-rt-badge]').forEach(el => {
+                          if (!rt) {
+                            el.style.display = 'none';
+                            el.textContent = '';
+                          } else {
+                            el.style.display = 'inline-block';
+                            el.textContent = 'RT ' + rt;
+                          }
+                        });
+                      }
+
+                      function bukaFilterRt(bagian, tombol) {
+                        if (!window.Swal) {
+                          alert('Masukkan 6 karakter Kode Unik Warga untuk melihat data per RT.');
                           return;
                         }
-                        const btn = tombol || null;
-                        if (btn) btn.disabled = true;
-                        google.script.run
-                          .withSuccessHandler(function (res) {
-                            if (btn) btn.disabled = false;
-                            if (!res || !res.success) {
-                              if (window.Swal) Swal.fire('Kode Tidak Ditemukan', (res && res.message) || 'Kode unik belum terdaftar.', 'warning');
-                              return;
-                            }
-                            window.pubRtAktif = res.rt;
-                            const info = document.getElementById('pub-rt-info');
-                            if (info) info.innerHTML = `<b class="text-success">RT ${res.rt}</b> · kode terdaftar`;
-                            if (typeof loadPublicData === 'function') loadPublicData();
-                          })
-                          .withFailureHandler(function (err) {
-                            if (btn) btn.disabled = false;
-                            if (window.Swal) Swal.fire('Gagal', (err && err.message) || 'Gagal mengecek kode warga.', 'error');
-                          })
-                          .getRtDariKodeUnik(kode);
+                        Swal.fire({
+                          title: 'Filter Data per RT',
+                          html: '<p class="small text-muted mb-2">Masukkan <b>Kode Unik Warga</b> (6 karakter). Sistem akan mencari RT warga tersebut, lalu menampilkan data RT-nya.</p>',
+                          input: 'password',
+                          inputPlaceholder: '••••••',
+                          inputAttributes: { maxlength: 6, autocapitalize: 'characters', autocomplete: 'off' },
+                          showCancelButton: true,
+                          confirmButtonText: 'Tampilkan',
+                          cancelButtonText: 'Semua RT',
+                          confirmButtonColor: '#198754',
+                          reverseButtons: true,
+                          inputValidator: value => {
+                            const kode = String(value || '').trim().toUpperCase();
+                            return kode.length === 6 ? null : 'Kode Unik harus persis 6 karakter.';
+                          }
+                        }).then(function (hasil) {
+                          if (hasil.dismiss) {
+                            if (hasil.dismiss === Swal.DismissReason.cancel) resetRtPublik();
+                            return;
+                          }
+                          const kode = String(hasil.value || '').trim().toUpperCase();
+                          const btn = tombol || null;
+                          if (btn) btn.disabled = true;
+                          google.script.run
+                            .withSuccessHandler(function (res) {
+                              if (btn) btn.disabled = false;
+                              if (!res || !res.success) {
+                                Swal.fire('Kode Tidak Ditemukan', (res && res.message) || 'Kode unik belum terdaftar.', 'warning');
+                                return;
+                              }
+                              window.pubRtAktif = res.rt;
+                              tampilkanBadgeRt(res.rt);
+                              if (typeof loadPublicData === 'function') loadPublicData();
+                            })
+                            .withFailureHandler(function (err) {
+                              if (btn) btn.disabled = false;
+                              Swal.fire('Gagal', (err && err.message) || 'Gagal mengecek kode warga.', 'error');
+                            })
+                            .getRtDariKodeUnik(kode);
+                        });
                       }
 
                       function resetRtPublik() {
                         window.pubRtAktif = '';
-                        const el = document.getElementById('pub-kode-warga');
-                        if (el) el.value = '';
-                        const info = document.getElementById('pub-rt-info');
-                        if (info) info.textContent = 'Menampilkan seluruh RW';
+                        tampilkanBadgeRt('');
                         if (typeof loadPublicData === 'function') loadPublicData();
                       }
 
@@ -10669,7 +10712,7 @@
                 }).withFailureHandler(err => { 
                   hideLoading(); 
                   Swal.fire('Error Koneksi', 'Gagal terhubung ke server: ' + String(err), 'error');
-                }).getPublicDashboardData(window.pubRtAktif || '');
+                }).getPublicDashboardData(pubFilterTiket());
               }
                       
         function renderMenu() {
@@ -26469,6 +26512,35 @@ document.getElementById('modalUser').addEventListener('show.bs.modal', function 
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 })();
+</script>
+<script>
+window.pubFilter = {};
+function pubFilterTiket() { const o = {}; Object.keys(window.pubFilter).forEach(k => o[k] = window.pubFilter[k].tiket); return o; }
+function pubFilterBadge() {
+  document.querySelectorAll('[data-pub-badge]').forEach(el => {
+    const f = window.pubFilter[el.dataset.pubBadge];
+    el.classList.toggle('d-none', !f); el.textContent = f ? 'RT ' + f.rt + ' ✕' : '';
+  });
+}
+function pubFilterReset(k) { delete window.pubFilter[k]; pubFilterBadge(); loadPublicData(); }
+function pubFilterKlik(k) {
+  Swal.fire({
+    title: 'Lihat data per RT', text: 'Masukkan kode unik warga. Data yang tampil adalah data RT tempat warga tersebut tinggal.',
+    input: 'text', inputAttributes: { maxlength: 6, autocapitalize: 'characters', autocomplete: 'off' },
+    showCancelButton: true, confirmButtonText: 'Tampilkan', cancelButtonText: 'Batal',
+    showDenyButton: !!window.pubFilter[k], denyButtonText: 'Semua RT',
+    inputValidator: v => (!v || v.trim().length !== 6) ? 'Kode unik terdiri dari 6 karakter' : undefined
+  }).then(r => {
+    if (r.isDenied) { pubFilterReset(k); return; }
+    if (!r.isConfirmed) return;
+    showLoading();
+    google.script.run.withSuccessHandler(res => {
+      hideLoading();
+      if (res && res.success) { window.pubFilter[k] = { rt: res.rt, tiket: res.tiket }; pubFilterBadge(); loadPublicData(); }
+      else Swal.fire('Gagal', (res && res.message) || 'Kode tidak ditemukan', 'error');
+    }).withFailureHandler(e => { hideLoading(); Swal.fire('Error', String(e), 'error'); }).verifikasiKodeRt(r.value);
+  });
+}
 </script>
 </body>
 </html>
