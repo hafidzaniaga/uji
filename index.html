@@ -11608,7 +11608,7 @@
             } else {
               sel.innerHTML = '<option value="">Gagal memuat data warga</option>';
             }
-          }).getListWargaRonda(); // <-- Memanggil filter khusus Kepala Keluarga & non-blacklist
+          }).getListWargaRonda(localStorage.getItem('sigas_token') || ''); // <-- Memanggil filter khusus Kepala Keluarga & non-blacklist
         
           new bootstrap.Modal(document.getElementById('modalEditRonda')).show();
         }
@@ -20356,7 +20356,7 @@ function cetakDokumenSurat(p) {
                   google.script.run.withSuccessHandler(res => {
                       // Render daftar transaksi pending PKK & Karang Taruna di tabel konfirmasi pengurus
                       // Ketika pengurus klik tombol "Setujui", panggil: approveOrgTransaction(orgType, rowIdx)
-                  }).getKasOrgData();
+                  }).getKasOrgData(localStorage.getItem('sigas_token') || '');
               }
               
               // Fungsi untuk menampilkan modal QRIS Organisasi (PKK / Karang Taruna)
