@@ -20778,96 +20778,9 @@ function cetakDokumenSurat(p) {
           if (!input.files || input.files.length === 0) return;
           const fileList = Array.from(input.files);
         
-          Swal.fire({
-            width: '320px',
-            padding: '1.1rem',
-            showCancelButton: true,
-            confirmButtonText: '<i class="fas fa-cloud-upload-alt me-1"></i> Unggah',
-            cancelButtonText: 'Batal',
-            buttonsStyling: false,
-            customClass: {
-              popup: 'rounded-4 shadow border-0',
-              htmlContainer: 'm-0 p-0 text-center',
-              actions: 'm-0 mt-3 p-0 gap-2 w-100 justify-content-center',
-              confirmButton: 'btn btn-success btn-sm px-3 py-1 fw-bold rounded-pill flex-fill shadow-sm',
-              cancelButton: 'btn btn-light btn-sm px-3 py-1 text-secondary border rounded-pill flex-fill'
-            },
-            html: `
-              <div class="text-center">
-                <!-- Header Ramping -->
-                <div class="d-flex align-items-center justify-content-center gap-2 mb-2 pb-1 border-bottom">
-                  <i class="fas fa-camera text-success fs-5"></i>
-                  <span class="fw-bold text-dark fs-6">Verifikasi Pengunggah</span>
-                </div>
-        
-                <p class="text-muted mb-2" style="font-size: 0.75rem;">
-                  Terpilih <b class="text-success">${fileList.length} foto</b>.<br>Masukkan Kode Unik Warga:
-                </p>
-        
-                <!-- Input Group: Ikon Kunci + Input Password + Tombol Mata -->
-                <div class="input-group input-group-sm mb-1">
-                  <span class="input-group-text bg-light text-muted py-1" style="border: 1.5px solid #198754; border-right: none; border-radius: 8px 0 0 8px;">
-                    <i class="fas fa-key"></i>
-                  </span>
-                  <input 
-                    type="password" 
-                    id="swal-kode-warga" 
-                    maxlength="6"
-                    placeholder="••••••" 
-                    autocomplete="off"
-                    autocapitalize="characters"
-                    oninput="this.value = this.value.toUpperCase()"
-                    class="form-control form-control-sm text-center fw-bold shadow-none"
-                    style="letter-spacing: 3px; font-size: 1rem; height: 38px; border: 1.5px solid #198754; border-left: none; border-right: none; text-transform: uppercase;">
-                  <button 
-                    type="button" 
-                    id="btn-toggle-eye-upload" 
-                    class="btn btn-light text-muted shadow-none px-2" 
-                    style="border: 1.5px solid #198754; border-left: none; border-radius: 0 8px 8px 0;"
-                    title="Lihat / Sembunyikan Kode">
-                    <i class="fas fa-eye" id="icon-toggle-eye-upload" style="font-size: 0.9rem;"></i>
-                  </button>
-                </div>
-                <small class="text-muted" style="font-size: 0.68rem;">Maksimal 6 karakter (otomatis kapital)</small>
-              </div>
-            `,
-            didOpen: () => {
-              const el = document.getElementById('swal-kode-warga');
-              const btnEye = document.getElementById('btn-toggle-eye-upload');
-              const iconEye = document.getElementById('icon-toggle-eye-upload');
-        
-              if (el) el.focus();
-        
-              // Logika Toggle Klik Ikon Mata
-              if (btnEye && el && iconEye) {
-                btnEye.addEventListener('click', () => {
-                  if (el.type === 'password') {
-                    el.type = 'text';
-                    iconEye.classList.remove('fa-eye', 'text-muted');
-                    iconEye.classList.add('fa-eye-slash', 'text-success');
-                  } else {
-                    el.type = 'password';
-                    iconEye.classList.remove('fa-eye-slash', 'text-success');
-                    iconEye.classList.add('fa-eye', 'text-muted');
-                  }
-                  el.focus();
-                });
-              }
-            },
-            preConfirm: () => {
-              const el = document.getElementById('swal-kode-warga');
-              const kode = (el ? el.value : '').trim().toUpperCase();
-        
-              if (!kode) {
-                Swal.showValidationMessage('Kode unik warga wajib diisi!');
-                return false;
-              }
-              if (kode.length > 6) {
-                Swal.showValidationMessage('Kode unik maksimal 6 karakter!');
-                return false;
-              }
-              return kode;
-            }
+          dialogKodeUnik({
+            title: 'Verifikasi Pengunggah', icon: 'fa-camera', confirmText: 'Unggah', confirmIcon: 'fa-cloud-upload-alt', minLen: 1,
+            intro: 'Terpilih <b class="text-success">' + fileList.length + ' foto</b>.<br>Masukkan Kode Unik Warga:'
           }).then(async res => {
             if (res.isConfirmed) {
               const kodeWarga = res.value;
@@ -22652,71 +22565,10 @@ function cetakDokumenSurat(p) {
             return;
           }
 
-          Swal.fire({
-            title: '<span class="fs-5 fw-bold text-success"><i class="fas fa-shield-alt me-2"></i>Verifikasi Warga</span>',
-            html: `
-              <p class="text-muted small mb-3">Masukkan Kode Unik Warga Anda untuk mulai belanja produk UMKM lingkungan.</p>
-              
-              <div class="text-start">
-                <label class="form-label small fw-bold mb-1">Kode Unik Warga (ID Warga)*</label>
-                
-                <div class="position-relative mb-2">
-                  <input type="password" 
-                         id="input_kode_verif_warga" 
-                         class="form-control fw-bold pe-5 text-uppercase" 
-                         placeholder="••••••" 
-                         maxlength="10"
-                         autocomplete="off"
-                         oninput="this.value = this.value.toUpperCase()">
-                         
-                  <button type="button" 
-                          id="btn_intip_kode" 
-                          class="btn btn-link position-absolute top-50 end-0 translate-middle-y text-muted text-decoration-none pe-3 py-0" 
-                          style="z-index: 5; box-shadow: none;"
-                          title="Lihat / Sembunyikan Kode">
-                    <i class="fas fa-eye" id="icon_mata_kode"></i>
-                  </button>
-                </div>
-                
-                <small class="text-muted d-block" style="font-size: 11px;">
-                  <i class="fas fa-lock text-success me-1"></i>Kode bersifat rahasia dan tidak akan pernah ditampilkan ke pedagang.
-                </small>
-              </div>
-            `,
-            showCancelButton: true,
-            confirmButtonText: '<i class="fas fa-check me-1"></i> Masuk Pasar',
-            confirmButtonColor: '#198754',
-            cancelButtonText: 'Batal',
-            cancelButtonColor: '#6c757d',
-            didOpen: () => {
-              const inp = document.getElementById('input_kode_verif_warga');
-              const btnEye = document.getElementById('btn_intip_kode');
-              const iconEye = document.getElementById('icon_mata_kode');
-              if (inp) inp.focus();
-
-              if (btnEye && inp && iconEye) {
-                btnEye.addEventListener('click', () => {
-                  if (inp.type === 'password') {
-                    inp.type = 'text';
-                    iconEye.classList.remove('fa-eye');
-                    iconEye.classList.add('fa-eye-slash', 'text-success');
-                  } else {
-                    inp.type = 'password';
-                    iconEye.classList.remove('fa-eye-slash', 'text-success');
-                    iconEye.classList.add('fa-eye');
-                  }
-                  inp.focus();
-                });
-              }
-            },
-            preConfirm: () => {
-              const kode = document.getElementById('input_kode_verif_warga').value.trim();
-              if (!kode) {
-                Swal.showValidationMessage('Masukkan Kode Unik Warga Anda!');
-                return false;
-              }
-              return kode;
-            }
+          dialogKodeUnik({
+            title: 'Verifikasi Warga', icon: 'fa-shield-alt', confirmText: 'Masuk Pasar', confirmIcon: 'fa-check', minLen: 1,
+            intro: 'Masukkan Kode Unik Warga Anda untuk mulai belanja produk UMKM lingkungan.',
+            hint: 'Kode bersifat rahasia dan tidak akan pernah ditampilkan ke pedagang.'
           }).then((res) => {
             if (res.isConfirmed && res.value) {
               verifikasiDataWargaViaProxy(res.value);
@@ -24059,101 +23911,9 @@ function cetakDokumenSurat(p) {
         }
         
         function bukaKartuSaya() {
-          Swal.fire({
-            width: '300px',
-            padding: '1.2rem',
-            showCancelButton: true,
-            confirmButtonText: 'Buka Kartu',
-            cancelButtonText: 'Batal',
-            buttonsStyling: false,
-            customClass: {
-              popup: 'rounded-4 shadow border-0',
-              htmlContainer: 'm-0 p-0',
-              actions: 'm-0 mt-3 p-0 gap-2 w-100 justify-content-center',
-              confirmButton: 'btn btn-success btn-sm px-3 py-1 fw-bold rounded-pill flex-fill',
-              cancelButton: 'btn btn-light btn-sm px-3 py-1 text-secondary border rounded-pill flex-fill'
-            },
-            html: `
-              <div class="text-center">
-                <!-- Header Rapat -->
-                <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
-                  <i class="fas fa-id-card text-success fs-5"></i>
-                  <span class="fw-bold text-dark fs-6">Kartu Warga Digital</span>
-                </div>
-        
-                <p class="text-muted mb-2" style="font-size: 0.75rem;">
-                  Masukkan Kode Unik Warga Anda:
-                </p>
-        
-                <!-- Wrapper Input Password + Icon Mata -->
-                <div class="position-relative">
-                  <input 
-                    id="swal-input-kode-kta" 
-                    type="password" 
-                    maxlength="6"
-                    placeholder="••••••"
-                    autocapitalize="characters"
-                    autocomplete="off"
-                    oninput="this.value = this.value.toUpperCase()"
-                    class="form-control text-center fw-bold shadow-none"
-                    style="letter-spacing: 4px; font-size: 1.15rem; height: 38px; border-radius: 10px; border: 1.5px solid #198754; text-transform: uppercase; padding-right: 36px; padding-left: 36px;">
-        
-                  <button 
-                    type="button" 
-                    id="btn-toggle-eye"
-                    class="btn btn-link position-absolute top-50 end-0 translate-middle-y text-muted text-decoration-none p-0 me-2"
-                    style="z-index: 5; box-shadow: none;"
-                    title="Lihat / Sembunyikan Kode">
-                    <i class="fas fa-eye" id="icon-toggle-eye" style="font-size: 0.95rem;"></i>
-                  </button>
-                </div>
-        
-                <div class="text-muted mt-1" style="font-size: 0.68rem;">
-                  <i class="fas fa-info-circle text-success me-1"></i>Maksimal 6 karakter
-                </div>
-              </div>
-            `,
-            didOpen: () => {
-              const inputEl = document.getElementById('swal-input-kode-kta');
-              const toggleBtn = document.getElementById('btn-toggle-eye');
-              const iconEye = document.getElementById('icon-toggle-eye');
-        
-              if (inputEl) inputEl.focus();
-        
-              // Logika Toggle Klik Ikon Mata
-              if (toggleBtn && inputEl && iconEye) {
-                toggleBtn.addEventListener('click', () => {
-                  if (inputEl.type === 'password') {
-                    inputEl.type = 'text';
-                    iconEye.classList.remove('fa-eye');
-                    iconEye.classList.add('fa-eye-slash');
-                    iconEye.classList.add('text-success');
-                    iconEye.classList.remove('text-muted');
-                  } else {
-                    inputEl.type = 'password';
-                    iconEye.classList.remove('fa-eye-slash');
-                    iconEye.classList.add('fa-eye');
-                    iconEye.classList.remove('text-success');
-                    iconEye.classList.add('text-muted');
-                  }
-                  inputEl.focus();
-                });
-              }
-            },
-            preConfirm: () => {
-              const inputEl = document.getElementById('swal-input-kode-kta');
-              const val = (inputEl ? inputEl.value : '').trim().toUpperCase();
-        
-              if (!val) {
-                Swal.showValidationMessage('Kode Unik wajib diisi!');
-                return false;
-              }
-              if (val.length > 6) {
-                Swal.showValidationMessage('Maksimal 6 karakter!');
-                return false;
-              }
-              return val;
-            }
+          dialogKodeUnik({
+            title: 'Kartu Warga Digital', icon: 'fa-id-card', confirmText: 'Buka Kartu', confirmIcon: 'fa-id-card', minLen: 1,
+            intro: 'Masukkan Kode Unik Warga Anda:'
           }).then((result) => {
             if (result.isConfirmed && result.value) {
               const kodeInput = result.value;
@@ -26075,6 +25835,63 @@ document.getElementById('modalUser').addEventListener('show.bs.modal', function 
 
 ;
 
+/* Dialog input Kode Unik Warga - satu tampilan untuk semua fitur:
+   disamarkan (titik), otomatis KAPITAL, maksimal 6 karakter, ikon mata untuk melihat, Enter = lanjut. */
+window.dialogKodeUnik = function (o) {
+  o = Object.assign({ title: 'Verifikasi Kode Unik', icon: 'fa-shield-alt', intro: 'Masukkan Kode Unik Warga Anda:', hint: 'Maksimal 6 karakter (otomatis kapital)',
+    confirmText: 'Lanjut', confirmIcon: 'fa-check', cancelText: 'Batal', showDeny: false, denyText: 'Semua', minLen: 6 }, o || {});
+  const esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  return Swal.fire({
+    width: '360px', padding: '1.2rem',
+    showCancelButton: true, showDenyButton: !!o.showDeny,
+    confirmButtonText: '<i class="fas ' + o.confirmIcon + ' me-1"></i> ' + esc(o.confirmText),
+    denyButtonText: esc(o.denyText), cancelButtonText: esc(o.cancelText),
+    buttonsStyling: false, reverseButtons: false,
+    customClass: {
+      popup: 'rounded-4 shadow border-0', htmlContainer: 'm-0 p-0',
+      actions: 'm-0 mt-3 p-0 gap-2 w-100 justify-content-center flex-nowrap',
+      confirmButton: 'btn btn-success btn-sm px-2 py-1 fw-bold rounded-pill flex-fill shadow-sm text-nowrap',
+      denyButton: 'btn btn-outline-secondary btn-sm px-2 py-1 rounded-pill flex-fill text-nowrap',
+      cancelButton: 'btn btn-light btn-sm px-2 py-1 text-secondary border rounded-pill flex-fill text-nowrap'
+    },
+    html:
+      '<div class="text-center">' +
+        '<div class="d-flex align-items-center justify-content-center gap-2 mb-2 pb-1 border-bottom">' +
+          '<i class="fas ' + o.icon + ' text-success fs-5"></i><span class="fw-bold text-dark fs-6">' + esc(o.title) + '</span></div>' +
+        '<p class="text-muted mb-2" style="font-size:0.78rem;">' + o.intro + '</p>' +
+        '<div class="position-relative">' +
+          '<input id="swal-kode-unik" type="password" maxlength="6" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022" autocomplete="off" autocapitalize="characters" spellcheck="false" ' +
+            'class="form-control text-center fw-bold shadow-none" ' +
+            'style="letter-spacing:4px;font-size:1.15rem;height:40px;border-radius:10px;border:1.5px solid #198754;text-transform:uppercase;padding-right:40px;">' +
+          '<button type="button" id="swal-kode-unik-mata" class="btn btn-link position-absolute top-50 end-0 translate-middle-y text-muted text-decoration-none p-0 me-2" ' +
+            'style="z-index:5;box-shadow:none;" title="Lihat / Sembunyikan Kode" aria-label="Lihat atau sembunyikan kode"><i class="fas fa-eye" id="swal-kode-unik-ikon" style="font-size:0.95rem;"></i></button>' +
+        '</div>' +
+        '<div class="text-muted mt-1" style="font-size:0.7rem;"><i class="fas fa-lock text-success me-1"></i>' + esc(o.hint) + '</div>' +
+      '</div>',
+    didOpen: function () {
+      const el = document.getElementById('swal-kode-unik'), btn = document.getElementById('swal-kode-unik-mata'), ik = document.getElementById('swal-kode-unik-ikon');
+      if (!el) return;
+      el.focus();
+      el.addEventListener('input', function () { el.value = el.value.toUpperCase().replace(/\s/g, ''); });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); Swal.clickConfirm(); } });
+      btn.addEventListener('click', function () {
+        const tampil = el.type === 'password';
+        el.type = tampil ? 'text' : 'password';
+        ik.className = 'fas ' + (tampil ? 'fa-eye-slash text-success' : 'fa-eye');
+        el.focus();
+      });
+    },
+    preConfirm: function () {
+      const el = document.getElementById('swal-kode-unik');
+      const kode = (el ? el.value : '').trim().toUpperCase();
+      if (!kode) { Swal.showValidationMessage('Kode Unik wajib diisi!'); return false; }
+      if (kode.length < o.minLen) { Swal.showValidationMessage('Kode Unik harus persis ' + o.minLen + ' karakter!'); return false; }
+      return kode;
+    }
+  });
+};
+
+
 window.pubFilter = {};
 function pubFilterTiket() { const o = {}; Object.keys(window.pubFilter).forEach(k => o[k] = window.pubFilter[k].tiket); return o; }
 function pubFilterBadge() {
@@ -26085,12 +25902,10 @@ function pubFilterBadge() {
 }
 function pubFilterReset(k) { delete window.pubFilter[k]; pubFilterBadge(); loadPublicData(); }
 function pubFilterKlik(k) {
-  Swal.fire({
-    title: 'Lihat data per RT', text: 'Masukkan kode unik warga. Data yang tampil adalah data RT tempat warga tersebut tinggal.',
-    input: 'text', inputAttributes: { maxlength: 6, autocapitalize: 'characters', autocomplete: 'off' },
-    showCancelButton: true, confirmButtonText: 'Tampilkan', cancelButtonText: 'Batal',
-    showDenyButton: !!window.pubFilter[k], denyButtonText: 'Semua RT',
-    inputValidator: v => (!v || v.trim().length !== 6) ? 'Kode unik terdiri dari 6 karakter' : undefined
+  dialogKodeUnik({
+    title: 'Lihat data per RT', icon: 'fa-filter', confirmText: 'Tampilkan', confirmIcon: 'fa-search', minLen: 6,
+    intro: 'Masukkan Kode Unik Warga. Data yang tampil adalah data RT tempat warga tersebut tinggal.',
+    showDeny: !!window.pubFilter[k], denyText: 'Semua RT'
   }).then(r => {
     if (r.isDenied) { pubFilterReset(k); return; }
     if (!r.isConfirmed) return;
