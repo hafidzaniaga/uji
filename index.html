@@ -3675,17 +3675,6 @@
 
               <!-- 1. TAB KEUANGAN & QRIS -->
               <div class="tab-pane fade show active" id="pane-keuangan" role="tabpanel">
-                <div class="card shadow-sm border-0 mb-4"><div class="card-body p-4">
-                  <form onsubmit="saveSettingBagian(event, { 'jumlah_rt': document.getElementById('set_jumlah_rt').value, 'nomor_rt_awal': document.getElementById('set_nomor_rt_awal').value }, this)">
-                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fas fa-map-marked-alt text-success me-2"></i>Penomoran RT</h5>
-                    <div class="row g-3 mb-3">
-                      <div class="col-md-6"><label class="form-label fw-bold small">Jumlah RT</label><input type="number" class="form-control fw-bold" id="set_jumlah_rt" min="1" max="100" required></div>
-                      <div class="col-md-6"><label class="form-label fw-bold small">Nomor RT dimulai dari</label><input type="number" class="form-control fw-bold" id="set_nomor_rt_awal" min="1" max="100" required></div>
-                      <div class="col-12"><small class="text-muted">Contoh: jumlah 5 dan mulai 1 menghasilkan RT 001-005. Rentang nomor yang diizinkan 001 sampai 100. Daftar RT di dashboard, pendaftaran pengurus, dan akun mengikuti pengaturan ini.</small></div>
-                    </div>
-                    <button type="submit" class="btn btn-success fw-bold px-4"><i class="fas fa-save me-1"></i>Simpan Penomoran RT</button>
-                  </form>
-                </div></div>
                 <div class="card shadow-sm border-0 mb-4">
                   <div class="card-body p-4">
                     <!-- Form Keuangan, Iuran & Bunga Koperasi -->
@@ -4462,6 +4451,9 @@
                 <button class="nav-link fw-bold text-primary" data-bs-toggle="tab" data-bs-target="#tab-hak-akses" type="button" role="tab" onclick="loadDataUsers()">Manajemen Hak Akses</button>
               </li>
               <li class="nav-item">
+                <button class="nav-link fw-bold text-success" data-bs-toggle="tab" data-bs-target="#tab-wilayah-rt" type="button" role="tab">Wilayah RT</button>
+              </li>
+              <li class="nav-item">
                 <button class="nav-link fw-bold text-secondary" data-bs-toggle="tab" data-bs-target="#tab-history" type="button" role="tab" onclick="loadDataHistory()">History Aplikasi</button>
               </li>
             </ul>
@@ -4839,6 +4831,20 @@
               </div> <!-- Tutup tab-hak-akses -->
 
               <!-- 3. TAB HISTORY -->
+              <div class="tab-pane fade" id="tab-wilayah-rt" role="tabpanel">
+                <div class="card shadow-sm border-0 mb-4"><div class="card-body p-4">
+                  <form onsubmit="saveSettingBagian(event, { 'jumlah_rt': document.getElementById('set_jumlah_rt').value, 'nomor_rt_awal': document.getElementById('set_nomor_rt_awal').value }, this)">
+                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fas fa-map-marked-alt text-success me-2"></i>Penomoran RT</h5>
+                    <div class="row g-3 mb-3">
+                      <div class="col-md-6"><label class="form-label fw-bold small">Jumlah RT</label><input type="number" class="form-control fw-bold" id="set_jumlah_rt" min="1" max="100" required></div>
+                      <div class="col-md-6"><label class="form-label fw-bold small">Nomor RT dimulai dari</label><input type="number" class="form-control fw-bold" id="set_nomor_rt_awal" min="1" max="100" required></div>
+                      <div class="col-12"><small class="text-muted">Contoh: jumlah 5 dan mulai 1 menghasilkan RT 001-005. Rentang nomor yang diizinkan 001 sampai 100. Daftar RT di dashboard, pendaftaran pengurus, dan akun mengikuti pengaturan ini.</small></div>
+                    </div>
+                    <button type="submit" class="btn btn-success fw-bold px-4"><i class="fas fa-save me-1"></i>Simpan Penomoran RT</button>
+                  </form>
+                </div></div>
+              </div>
+
               <div class="tab-pane fade" id="tab-history" role="tabpanel">
                 <div class="card shadow-sm border-0">
                   <div class="card-body">
@@ -13624,7 +13630,9 @@
                       appSettings = res.data || {};  
               
                       // 1. Identitas Aplikasi
-                      let elApp = document.getElementById('set_nama_aplikasi'); if (elApp) elApp.value = appSettings['nama_aplikasi'] || '';  
+                      let elApp = document.getElementById('set_nama_aplikasi'); if (elApp) elApp.value = appSettings['nama_aplikasi'] || '';
+                      let elJmlRt = document.getElementById('set_jumlah_rt'); if (elJmlRt) elJmlRt.value = appSettings['jumlah_rt'] || 20;
+                      let elRtAwal = document.getElementById('set_nomor_rt_awal'); if (elRtAwal) elRtAwal.value = appSettings['nomor_rt_awal'] || 1;  
                       let elKomplek = document.getElementById('set_nama_komplek'); if (elKomplek) elKomplek.value = appSettings['nama_komplek'] || '';  
                       let elDomisili = document.getElementById('set_domisili'); if (elDomisili) elDomisili.value = appSettings['domisili'] || '';  
                       let elLogo = document.getElementById('set_logo'); if (elLogo) elLogo.value = appSettings['logo'] || '';  
