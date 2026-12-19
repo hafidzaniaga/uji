@@ -4007,18 +4007,20 @@
       <input type="hidden" id="api_wa_token" value="HFD:baracuda15">
 
       <div class="row g-3 mb-4">
-        <!-- Pilih Server / Device ID GOWA -->
+        <!-- Server WhatsApp milik aplikasi ini (dibuat otomatis dari nama aplikasi) -->
         <div class="col-md-12">
-          <label class="form-label small text-muted fw-bold">Pilih Server WhatsApp Aktif</label>
+          <label class="form-label small text-muted fw-bold">Server WhatsApp Aplikasi Ini</label>
           <div class="input-group">
-            <select class="form-select bg-light fw-bold" id="api_wa_device">
-              <option value="Server-1">Memuat daftar server...</option>
-            </select>
-            <button type="button" class="btn btn-outline-success" onclick="loadGowaDevices()" title="Muat Ulang Daftar Server GOWA">
-              <i class="fas fa-sync-alt me-1"></i> Muat Ulang Server
+            <input type="text" class="form-control bg-light fw-bold" id="api_wa_device" value="Memuat..." readonly>
+            <span class="input-group-text bg-white small" id="api_wa_status">-</span>
+            <button type="button" class="btn btn-outline-success" onclick="loadGowaDevices()" title="Cek status server">
+              <i class="fas fa-sync-alt me-1"></i> Cek Status
+            </button>
+            <button type="button" class="btn btn-outline-secondary" onclick="loadGowaDevices(true)" title="Samakan nama server dengan nama aplikasi">
+              <i class="fas fa-pen me-1"></i> Samakan Nama
             </button>
           </div>
-          <div class="form-text text-muted" style="font-size: 11px;">Otomatis menampilkan seluruh server Whatsapp Gateway</div>
+          <div class="form-text text-muted" style="font-size: 11px;">Dibuat otomatis dari nama aplikasi, khusus untuk aplikasi ini (1 aplikasi = 1 nomor WhatsApp). "Samakan Nama" hanya bisa dipakai selama WhatsApp belum terhubung.</div>
         </div>
 
         <!-- JID Grup Warga -->
@@ -13503,6 +13505,7 @@
                 let elWaGroup = document.getElementById('set_wa_group_jid'); if(elWaGroup) elWaGroup.value = appSettings['wa_group_jid'] || '';
                 let elWaPengurus = document.getElementById('set_wa_group_pengurus_jid'); if(elWaPengurus) elWaPengurus.value = appSettings['wa_group_pengurus_jid'] || '';
                 let elWaTok = document.getElementById('api_wa_token'); if(elWaTok) elWaTok.value = appSettings['api_wa_token'] || '';
+                if (typeof loadGowaDevices === 'function') loadGowaDevices();
                 let elWaFonnte = document.getElementById('api_wa_url_fonnte'); if(elWaFonnte) elWaFonnte.value = appSettings['api_wa_url_fonnte'] || '';
               
                 // --- 3. PENGUMUMAN ---
@@ -25705,41 +25708,41 @@ function tampilkanQrGowa() {
     .getGowaQrCode(chosenDevice);
 }
 
-function loadGowaDevices() {
-  const selectEl = document.getElementById('api_wa_device');
-  if (!selectEl) return;
+function loadGowaDevices(sinkron) {
+  const el = document.getElementById('api_wa_device');
+  if (!el) return;
+  const st = document.getElementById('api_wa_status');
 
-  const currentVal = selectEl.value;
-  selectEl.innerHTML = '<option value="">Memuat daftar server...</option>';
+  const jalan = function () {
+    if (st) st.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res && res.device) el.value = res.device;
+        if (st) {
+          st.textContent = (res && res.success)
+            ? (res.connected ? '🟢 Terhubung' : '⚪ Belum terhubung')
+            : (res && res.connected ? '🟢 Terhubung' : '⚠️ Tidak terjangkau');
+          st.title = (res && res.message) || '';
+        }
+        if (sinkron === true) {
+          if (res && res.success) Swal.fire({ icon: 'success', title: 'Nama server disamakan', text: res.device, timer: 1800, showConfirmButton: false });
+          else Swal.fire('Info', (res && res.message) || 'Gagal mengubah nama server.', 'info');
+        }
+      })
+      .withFailureHandler(function (err) { if (st) { st.textContent = '⚠️ Error'; st.title = err.message; } })
+      .getWaServerSaya(sinkron === true, localStorage.getItem('sigas_token') || localStorage.getItem('token') || '');
+  };
 
-  google.script.run
-    .withSuccessHandler(function(res) {
-      selectEl.innerHTML = '';
-
-      if (!res || !res.success || !res.devices || res.devices.length === 0) {
-        const fallbackId = currentVal || (res && res.savedDevice) || 'Server-1';
-        const info = (res && res.debug) ? ` [${res.debug}]` : '';
-        selectEl.innerHTML = `<option value="${fallbackId}">${fallbackId}${info}</option>`;
-        return;
-      }
-
-      const activeTarget = (currentVal && currentVal !== 'Server-1') ? currentVal : (res.savedDevice || currentVal);
-      res.devices.forEach(dev => {
-        const opt = document.createElement('option');
-        opt.value = dev.id;
-        const statusIcon = dev.connected ? '🟢 Connected' : '⚪ Disconnected';
-        opt.textContent = `${dev.name} (${statusIcon})`;
-        if (dev.id === activeTarget) opt.selected = true;
-        selectEl.appendChild(opt);
-      });
-    })
-    .withFailureHandler(function(err) {
-      selectEl.innerHTML = `<option value="Server-1">Server-1 (Err: ${err.message})</option>`;
-    })
-    .getGowaDevices();
+  if (sinkron === true) {
+    Swal.fire({
+      title: 'Samakan dengan nama aplikasi?',
+      text: 'Nama server dibuat ulang dari nama aplikasi saat ini. Hanya bisa jika WhatsApp belum terhubung.',
+      icon: 'question', showCancelButton: true, confirmButtonText: 'Ya, samakan', cancelButtonText: 'Batal', confirmButtonColor: '#198754'
+    }).then(function (r) { if (r.isConfirmed) jalan(); });
+  } else {
+    jalan();
+  }
 }
-
-document.addEventListener('DOMContentLoaded', loadGowaDevices);
    
       
 ;
