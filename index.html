@@ -4002,13 +4002,7 @@
         <i class="fab fa-whatsapp text-success me-2"></i>Konfigurasi WhatsApp Gateway & Kontak Darurat
       </h5>
 
-      <!-- Kredensial tidak ditanam di HTML; disimpan di Script Properties Apps Script -->
-      <input type="hidden" id="api_wa_url" value="">
-      <div class="col-md-6 mb-3">
-        <label class="form-label small text-muted fw-bold">Username : Password Gateway (rahasia)</label>
-        <input type="password" class="form-control" id="api_wa_token" placeholder="Kosongkan jika tidak diubah" autocomplete="new-password">
-        <div class="form-text text-muted" style="font-size:11px">Isi hanya saat ingin mengganti kredensial. Nilai lama tidak pernah ditampilkan kembali di halaman ini.</div>
-      </div>
+      <!-- URL & kredensial gateway dikelola lewat Script Properties Apps Script, tidak ditampilkan di halaman ini -->
 
       <div class="row g-3 mb-4">
         <!-- Server WhatsApp milik aplikasi ini (dibuat otomatis dari nama aplikasi) -->
@@ -13512,12 +13506,9 @@
                 let kopTime = document.getElementById('set_kop_reminder_time');
                 if(kopTime) kopTime.value = formatJamInput(appSettings['kop_reminder_time']) || '08:00';
                   
-                // Konfigurasi WA Gateway
-                let elWaUrl = document.getElementById('api_wa_url'); if(elWaUrl) elWaUrl.value = appSettings['api_wa_url'] || '';
+                // Konfigurasi WA Gateway (URL & kredensial hanya dari Script Properties server)
                 let elWaGroup = document.getElementById('set_wa_group_jid'); if(elWaGroup) elWaGroup.value = appSettings['wa_group_jid'] || '';
                 let elWaPengurus = document.getElementById('set_wa_group_pengurus_jid'); if(elWaPengurus) elWaPengurus.value = appSettings['wa_group_pengurus_jid'] || '';
-                // Kredensial gateway sengaja tidak diisi dari appSettings (rahasia hanya di server).
-                let elWaTok = document.getElementById('api_wa_token'); if(elWaTok) elWaTok.value = '';
                 if (typeof loadGowaDevices === 'function') loadGowaDevices();
                 let elWaFonnte = document.getElementById('api_wa_url_fonnte'); if(elWaFonnte) elWaFonnte.value = appSettings['api_wa_url_fonnte'] || '';
               
@@ -13579,11 +13570,8 @@
             return el ? el.value.trim() : '';
           };
         
-          const kredBaru = getVal('api_wa_token');
-          const urlBaru = getVal('api_wa_url');
-        
-          // Payload konfigurasi lengkap dengan Kontak Darurat, Petugas Kebersihan & Medis
-          // Kredensial gateway TIDAK ikut di sini agar tidak tersimpan di sheet/localStorage.
+          // Payload kontak darurat & grup WA. URL/kredensial gateway tidak ikut:
+          // keduanya hanya dikelola lewat Script Properties di server.
           const payload = {
             wa_group_jid: getVal('set_wa_group_jid'),
             wa_group_pengurus_jid: getVal('set_wa_group_pengurus_jid'),
@@ -13592,7 +13580,6 @@
             wa_kebersihan: getVal('set_wa_kebersihan'),
             wa_medis: getVal('set_wa_medis')
           };
-          if (urlBaru) payload.api_wa_url = urlBaru;
         
           const pulihkanTombol = () => {
             if (btnSave) {
@@ -13601,60 +13588,39 @@
             }
           };
         
-          const gagal = (pesan) => {
-            pulihkanTombol();
-            Swal.fire('Gagal', pesan || 'Gagal menyimpan pengaturan.', 'error');
-          };
-        
-          const simpanPengaturan = () => {
-            google.script.run
-              .withSuccessHandler(res => {
-                pulihkanTombol();
-                if (res && res.success) {
-                  Swal.fire({
-                    icon: 'success',
-                    title: 'Berhasil!',
-                    text: 'Konfigurasi WhatsApp Gateway & Kontak Darurat berhasil disimpan.',
-                    timer: 1500,
-                    showConfirmButton: false
-                  });
-        
-                  // Sinkronisasi memori lokal aplikasi (tanpa kredensial)
-                  const aman = Object.assign({}, payload);
-                  delete aman.api_wa_url;
-                  if (typeof appSettings !== 'undefined') Object.assign(appSettings, aman);
-                  try {
-                    let currentCache = JSON.parse(localStorage.getItem('sigas_app_settings') || '{}');
-                    Object.assign(currentCache, aman);
-                    localStorage.setItem('sigas_app_settings', JSON.stringify(currentCache));
-                  } catch (e) {}
-                } else {
-                  gagal(res ? res.message : 'Gagal menyimpan pengaturan.');
-                }
-              })
-              .withFailureHandler(err => gagal('Koneksi gagal: ' + err))
-              .updateAppSettingsBulk(token, payload);
-          };
-        
           if (btnSave) {
             btnSave.disabled = true;
             btnSave.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Menyimpan...';
           }
         
-          // Kredensial baru (bila diisi) dikirim terpisah ke Script Properties di server.
-          if (kredBaru) {
-            google.script.run
-              .withSuccessHandler(res => {
-                if (!res || !res.success) { gagal(res ? res.message : 'Gagal menyimpan kredensial gateway.'); return; }
-                const elTok = document.getElementById('api_wa_token');
-                if (elTok) elTok.value = '';
-                simpanPengaturan();
-              })
-              .withFailureHandler(err => gagal('Koneksi gagal: ' + err))
-              .simpanKredensialWaGateway(token, urlBaru, kredBaru);
-          } else {
-            simpanPengaturan();
-          }
+          google.script.run
+            .withSuccessHandler(res => {
+              pulihkanTombol();
+              if (res && res.success) {
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Berhasil!',
+                  text: 'Konfigurasi WhatsApp Gateway & Kontak Darurat berhasil disimpan.',
+                  timer: 1500,
+                  showConfirmButton: false
+                });
+        
+                if (typeof appSettings !== 'undefined') Object.assign(appSettings, payload);
+                try {
+                  let currentCache = JSON.parse(localStorage.getItem('sigas_app_settings') || '{}');
+                  Object.assign(currentCache, payload);
+                  localStorage.setItem('sigas_app_settings', JSON.stringify(currentCache));
+                } catch (e) {}
+              } else {
+                pulihkanTombol();
+                Swal.fire('Gagal', res ? res.message : 'Gagal menyimpan pengaturan.', 'error');
+              }
+            })
+            .withFailureHandler(err => {
+              pulihkanTombol();
+              Swal.fire('Error Server', 'Koneksi gagal: ' + err, 'error');
+            })
+            .updateAppSettingsBulk(token, payload);
         }
                       
                      // --- FUNGSI LOAD & SAVE SUPERADMIN ---
