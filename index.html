@@ -4002,9 +4002,13 @@
         <i class="fab fa-whatsapp text-success me-2"></i>Konfigurasi WhatsApp Gateway & Kontak Darurat
       </h5>
 
-      <!-- Disembunyikan agar tidak tampil di UI namun tetap tersimpan saat form disubmit -->
-      <input type="hidden" id="api_wa_url" value="http://dedicated.ddnsku.my.id">
-      <input type="hidden" id="api_wa_token" value="HFD:baracuda15">
+      <!-- Kredensial tidak ditanam di HTML; disimpan di Script Properties Apps Script -->
+      <input type="hidden" id="api_wa_url" value="">
+      <div class="col-md-6 mb-3">
+        <label class="form-label small text-muted fw-bold">Username : Password Gateway (rahasia)</label>
+        <input type="password" class="form-control" id="api_wa_token" placeholder="Kosongkan jika tidak diubah" autocomplete="new-password">
+        <div class="form-text text-muted" style="font-size:11px">Isi hanya saat ingin mengganti kredensial. Nilai lama tidak pernah ditampilkan kembali di halaman ini.</div>
+      </div>
 
       <div class="row g-3 mb-4">
         <!-- Server WhatsApp milik aplikasi ini (dibuat otomatis dari nama aplikasi) -->
@@ -8228,6 +8232,14 @@
     window.SCRIPT_URL = window.SCRIPT_URL || window.BACKEND_URL;
     window.GAS_URL = window.GAS_URL || window.BACKEND_URL;
 
+    // Escape HTML untuk semua teks dari database sebelum dimasukkan ke innerHTML (anti stored XSS).
+    function escHtml_(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    window.escHtml_ = escHtml_;
+
         console.log("🚀 God Mode Proxy V3 (Form Fix) Terpasang!");
         
           function createRunProxy(sCb, fCb) {
@@ -10639,8 +10651,8 @@
                           gd.get(r.tgl).petugas.push(r.nama);
                         });
                         gd.forEach(g => {
-                          let lp = g.petugas.map(p => `<div class="mb-1"><i class="fas fa-user-shield text-success me-1"></i> ${p}</div>`).join('');
-                          tr.innerHTML += `<tr><td style="width: 35%;"><b>${g.tgl}</b><br><small class="text-muted">${g.hari}</small></td><td>${lp}</td><td><span class="badge bg-warning text-dark">Aktif</span></td></tr>`;
+                          let lp = g.petugas.map(p => `<div class="mb-1"><i class="fas fa-user-shield text-success me-1"></i> ${escHtml_(p)}</div>`).join('');
+                          tr.innerHTML += `<tr><td style="width: 35%;"><b>${escHtml_(g.tgl)}</b><br><small class="text-muted">${escHtml_(g.hari)}</small></td><td>${lp}</td><td><span class="badge bg-warning text-dark">Aktif</span></td></tr>`;
                         });
                       }
                     }
@@ -10691,15 +10703,15 @@
         
             // Render baris kegiatan ke tabel
             listKegiatan.forEach(k => {
-              let btnDonasi = (k.openDonasi === 'Ya') ? `<button class="btn btn-sm btn-warning mt-2 w-100 fw-bold shadow-sm" style="font-size: 0.75rem;" onclick="showHalamanDonasi('${k.id}')"><i class="fas fa-hand-holding-heart me-1"></i> Partisipasi Donasi</button>` : '';
+              let btnDonasi = (k.openDonasi === 'Ya') ? `<button class="btn btn-sm btn-warning mt-2 w-100 fw-bold shadow-sm" style="font-size: 0.75rem;" onclick="showHalamanDonasi('${escHtml_(k.id)}')"><i class="fas fa-hand-holding-heart me-1"></i> Partisipasi Donasi</button>` : '';
               tk.innerHTML += `<tr>
                   <td style="width: 35%;">
-                      <b>${k.tgl}</b><br>
-                      <small class="text-primary fw-bold"><i class="far fa-clock me-1"></i>${k.waktu} WIB</small>
+                      <b>${escHtml_(k.tgl)}</b><br>
+                      <small class="text-primary fw-bold"><i class="far fa-clock me-1"></i>${escHtml_(k.waktu)} WIB</small>
                   </td>
                   <td>
-                      <b>${k.nama}</b><br>
-                      <small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i>${k.lokasi}</small>
+                      <b>${escHtml_(k.nama)}</b><br>
+                      <small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i>${escHtml_(k.lokasi)}</small>
                       ${btnDonasi}
                   </td>
               </tr>`;
@@ -12250,7 +12262,7 @@
                         // Cek Status Saklar & JID Grup
                         let rawMode = (typeof appSettings !== 'undefined' && appSettings['wa_mode_otomatis']) || '';
                         let isGatewayAktif = String(rawMode).toLowerCase().trim() === 'aktif' || String(rawMode).toLowerCase().trim() === 'true' || rawMode === true || rawMode === 'Ya'; 
-                        let noGrupTujuan = (typeof appSettings !== 'undefined' && (appSettings['wa_group_jid'] || appSettings['whatsapp_group_jid'] || appSettings['grup_jid'])) || '6287834250249-1630667600@g.us';
+                        let noGrupTujuan = (typeof appSettings !== 'undefined' && (appSettings['wa_group_jid'] || appSettings['whatsapp_group_jid'] || appSettings['grup_jid'])) || '';
               
                         // JIKA SAKLAR AKTIF & NOMOR GRUP ADA -> KIRIM OTOMATIS VIA GATEWAY
                         if (isGatewayAktif && noGrupTujuan) {
@@ -12310,7 +12322,7 @@
                         // Cek Status Saklar & JID Grup
                         let rawMode = (typeof appSettings !== 'undefined' && appSettings['wa_mode_otomatis']) || '';
                         let isGatewayAktif = String(rawMode).toLowerCase().trim() === 'aktif' || String(rawMode).toLowerCase().trim() === 'true' || rawMode === true || rawMode === 'Ya'; 
-                        let noGrupTujuan = (typeof appSettings !== 'undefined' && (appSettings['wa_group_jid'] || appSettings['whatsapp_group_jid'] || appSettings['grup_jid'])) || '6287834250249-1630667600@g.us';
+                        let noGrupTujuan = (typeof appSettings !== 'undefined' && (appSettings['wa_group_jid'] || appSettings['whatsapp_group_jid'] || appSettings['grup_jid'])) || '';
               
                         // JIKA SAKLAR AKTIF & NOMOR GRUP ADA -> KIRIM OTOMATIS VIA GATEWAY
                         if (isGatewayAktif && noGrupTujuan) {
@@ -12461,7 +12473,7 @@
                            let containerSesi = document.getElementById('donasi_sesi_container');
                            containerSesi.innerHTML = '';
                            sesiArr.forEach(s => { 
-                              let valSesi = s.trim();
+                              let valSesi = escHtml_(s.trim());
                               containerSesi.innerHTML += `<div class="form-check w-100"><input class="form-check-input chk-donasi-sesi border-danger" type="checkbox" value="${valSesi}"><label class="form-check-label">${valSesi}</label></div>`;
                            });
                            
@@ -12473,7 +12485,7 @@
                                  tb.innerHTML = '<tr><td colspan="3" class="text-center text-muted">Belum ada donatur. Jadilah yang pertama!</td></tr>';
                                } else {
                                  res.donatur.forEach(d => {
-                                   tb.innerHTML += `<tr><td><b>${d.nama}</b><br><small class="text-primary">${d.tanggalDonasi}</small></td><td><span class="badge bg-secondary">${d.sesi}</span></td><td><small class="fw-bold text-success">${d.jenis}</small><br><small><i>${d.detail}</i></small></td></tr>`;
+                                   tb.innerHTML += `<tr><td><b>${escHtml_(d.nama)}</b><br><small class="text-primary">${escHtml_(d.tanggalDonasi)}</small></td><td><span class="badge bg-secondary">${escHtml_(d.sesi)}</span></td><td><small class="fw-bold text-success">${escHtml_(d.jenis)}</small><br><small><i>${escHtml_(d.detail)}</i></small></td></tr>`;
                                  });
                                }
                            }
@@ -13504,7 +13516,8 @@
                 let elWaUrl = document.getElementById('api_wa_url'); if(elWaUrl) elWaUrl.value = appSettings['api_wa_url'] || '';
                 let elWaGroup = document.getElementById('set_wa_group_jid'); if(elWaGroup) elWaGroup.value = appSettings['wa_group_jid'] || '';
                 let elWaPengurus = document.getElementById('set_wa_group_pengurus_jid'); if(elWaPengurus) elWaPengurus.value = appSettings['wa_group_pengurus_jid'] || '';
-                let elWaTok = document.getElementById('api_wa_token'); if(elWaTok) elWaTok.value = appSettings['api_wa_token'] || '';
+                // Kredensial gateway sengaja tidak diisi dari appSettings (rahasia hanya di server).
+                let elWaTok = document.getElementById('api_wa_token'); if(elWaTok) elWaTok.value = '';
                 if (typeof loadGowaDevices === 'function') loadGowaDevices();
                 let elWaFonnte = document.getElementById('api_wa_url_fonnte'); if(elWaFonnte) elWaFonnte.value = appSettings['api_wa_url_fonnte'] || '';
               
@@ -13566,15 +13579,61 @@
             return el ? el.value.trim() : '';
           };
         
+          const kredBaru = getVal('api_wa_token');
+          const urlBaru = getVal('api_wa_url');
+        
           // Payload konfigurasi lengkap dengan Kontak Darurat, Petugas Kebersihan & Medis
+          // Kredensial gateway TIDAK ikut di sini agar tidak tersimpan di sheet/localStorage.
           const payload = {
-            api_wa_url: getVal('api_wa_url'),
             wa_group_jid: getVal('set_wa_group_jid'),
             wa_group_pengurus_jid: getVal('set_wa_group_pengurus_jid'),
             wa_polisi: getVal('set_wa_polisi'),
             wa_damkar: getVal('set_wa_damkar'),
-            wa_kebersihan: getVal('set_wa_kebersihan'), // Ditambahkan
-            wa_medis: getVal('set_wa_medis')             // Ditambahkan
+            wa_kebersihan: getVal('set_wa_kebersihan'),
+            wa_medis: getVal('set_wa_medis')
+          };
+          if (urlBaru) payload.api_wa_url = urlBaru;
+        
+          const pulihkanTombol = () => {
+            if (btnSave) {
+              btnSave.disabled = false;
+              btnSave.innerHTML = '<i class="fas fa-save me-2"></i> Simpan Konfigurasi WA Gateway';
+            }
+          };
+        
+          const gagal = (pesan) => {
+            pulihkanTombol();
+            Swal.fire('Gagal', pesan || 'Gagal menyimpan pengaturan.', 'error');
+          };
+        
+          const simpanPengaturan = () => {
+            google.script.run
+              .withSuccessHandler(res => {
+                pulihkanTombol();
+                if (res && res.success) {
+                  Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: 'Konfigurasi WhatsApp Gateway & Kontak Darurat berhasil disimpan.',
+                    timer: 1500,
+                    showConfirmButton: false
+                  });
+        
+                  // Sinkronisasi memori lokal aplikasi (tanpa kredensial)
+                  const aman = Object.assign({}, payload);
+                  delete aman.api_wa_url;
+                  if (typeof appSettings !== 'undefined') Object.assign(appSettings, aman);
+                  try {
+                    let currentCache = JSON.parse(localStorage.getItem('sigas_app_settings') || '{}');
+                    Object.assign(currentCache, aman);
+                    localStorage.setItem('sigas_app_settings', JSON.stringify(currentCache));
+                  } catch (e) {}
+                } else {
+                  gagal(res ? res.message : 'Gagal menyimpan pengaturan.');
+                }
+              })
+              .withFailureHandler(err => gagal('Koneksi gagal: ' + err))
+              .updateAppSettingsBulk(token, payload);
           };
         
           if (btnSave) {
@@ -13582,45 +13641,20 @@
             btnSave.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Menyimpan...';
           }
         
-          google.script.run
-            .withSuccessHandler(res => {
-              if (btnSave) {
-                btnSave.disabled = false;
-                btnSave.innerHTML = '<i class="fas fa-save me-2"></i> Simpan Konfigurasi WA Gateway';
-              }
-        
-              if (res && res.success) {
-                Swal.fire({
-                  icon: 'success',
-                  title: 'Berhasil!',
-                  text: 'Konfigurasi WhatsApp Gateway & Kontak Darurat berhasil disimpan.',
-                  timer: 1500,
-                  showConfirmButton: false
-                });
-        
-                // Sinkronisasi memori lokal aplikasi
-                if (typeof appSettings !== 'undefined') {
-                  Object.assign(appSettings, payload);
-                }
-                
-                try {
-                  let currentCache = JSON.parse(localStorage.getItem('sigas_app_settings') || '{}');
-                  Object.assign(currentCache, payload);
-                  localStorage.setItem('sigas_app_settings', JSON.stringify(currentCache));
-                } catch (e) {}
-        
-              } else {
-                Swal.fire('Gagal', res ? res.message : 'Gagal menyimpan pengaturan.', 'error');
-              }
-            })
-            .withFailureHandler(err => {
-              if (btnSave) {
-                btnSave.disabled = false;
-                btnSave.innerHTML = '<i class="fas fa-save me-2"></i> Simpan Konfigurasi WA Gateway';
-              }
-              Swal.fire('Error Server', 'Koneksi gagal: ' + err, 'error');
-            })
-            .updateAppSettingsBulk(token, payload);
+          // Kredensial baru (bila diisi) dikirim terpisah ke Script Properties di server.
+          if (kredBaru) {
+            google.script.run
+              .withSuccessHandler(res => {
+                if (!res || !res.success) { gagal(res ? res.message : 'Gagal menyimpan kredensial gateway.'); return; }
+                const elTok = document.getElementById('api_wa_token');
+                if (elTok) elTok.value = '';
+                simpanPengaturan();
+              })
+              .withFailureHandler(err => gagal('Koneksi gagal: ' + err))
+              .simpanKredensialWaGateway(token, urlBaru, kredBaru);
+          } else {
+            simpanPengaturan();
+          }
         }
                       
                      // --- FUNGSI LOAD & SAVE SUPERADMIN ---
@@ -15559,7 +15593,7 @@ function cetakDokumenSurat(p) {
           // =====================================================
           let rawMode = appSettings['wa_mode_otomatis'] || '';
           let isGatewayAktif = String(rawMode).toLowerCase().trim() === 'aktif' || String(rawMode).toLowerCase().trim() === 'true' || rawMode === true || rawMode === 'Ya'; 
-          let noGrupTujuan = appSettings['wa_group_jid'] || appSettings['whatsapp_group_jid'] || appSettings['grup_jid'] || '6287834250249-1630667600@g.us'; 
+          let noGrupTujuan = appSettings['wa_group_jid'] || appSettings['whatsapp_group_jid'] || appSettings['grup_jid'] || ''; 
         
           // JIKA SAKLAR GATEWAY AKTIF & NOMOR GRUP ADA
           if (isGatewayAktif && noGrupTujuan) {
@@ -16242,7 +16276,7 @@ function cetakDokumenSurat(p) {
                           // Cek Status Saklar & JID Grup
                           let rawMode = (typeof appSettings !== 'undefined' && appSettings['wa_mode_otomatis']) || '';
                           let isGatewayAktif = String(rawMode).toLowerCase().trim() === 'aktif' || String(rawMode).toLowerCase().trim() === 'true' || rawMode === true || rawMode === 'Ya'; 
-                          let noGrupTujuan = (typeof appSettings !== 'undefined' && (appSettings['wa_group_jid'] || appSettings['whatsapp_group_jid'] || appSettings['grup_jid'])) || '6287834250249-1630667600@g.us';
+                          let noGrupTujuan = (typeof appSettings !== 'undefined' && (appSettings['wa_group_jid'] || appSettings['whatsapp_group_jid'] || appSettings['grup_jid'])) || '';
               
                           // JIKA SAKLAR AKTIF & NOMOR GRUP ADA -> KIRIM OTOMATIS VIA GATEWAY
                           if (isGatewayAktif && noGrupTujuan) {
@@ -16557,12 +16591,12 @@ function cetakDokumenSurat(p) {
               section.style.display = 'block';
               container.innerHTML = '';
               res.data.forEach(v => {
-                let opsiArr = v.opsi ? v.opsi.split(',') : [];
-                let opsiHtml = opsiArr.map(opt => `
+                let opsiArr = v.opsi ? String(v.opsi).split(',') : [];
+                let opsiHtml = opsiArr.map((opt, idx) => `
                   <div class="form-check mb-2">
-                    <input class="form-check-input border-primary" type="radio" name="vote_choice_${v.id}" id="opt_${v.id}_${opt.trim()}" value="${opt.trim()}">
-                    <label class="form-check-label fw-bold" for="opt_${v.id}_${opt.trim()}">
-                      ${opt.trim()}
+                    <input class="form-check-input border-primary" type="radio" name="vote_choice_${escHtml_(v.id)}" id="opt_${escHtml_(v.id)}_${idx}" value="${escHtml_(opt.trim())}">
+                    <label class="form-check-label fw-bold" for="opt_${escHtml_(v.id)}_${idx}">
+                      ${escHtml_(opt.trim())}
                     </label>
                   </div>
                 `).join('');
@@ -16570,9 +16604,9 @@ function cetakDokumenSurat(p) {
                 container.innerHTML += `
                   <div class="card border border-primary border-opacity-25 shadow-sm mb-3">
                     <div class="card-body">
-                      <h5 class="fw-bold text-primary mb-1">${v.judul}</h5>
-                      <p class="text-muted small mb-3">${v.deskripsi}</p>
-                      <form onsubmit="submitPublicVote(event, '${v.id}')">
+                      <h5 class="fw-bold text-primary mb-1">${escHtml_(v.judul)}</h5>
+                      <p class="text-muted small mb-3">${escHtml_(v.deskripsi)}</p>
+                      <form onsubmit="submitPublicVote(event, '${escHtml_(v.id)}')">
                         <div class="mb-3">
                           ${opsiHtml}
                         </div>
@@ -16586,7 +16620,7 @@ function cetakDokumenSurat(p) {
                           <div class="position-relative">
                             <input type="password" 
                               class="form-control form-control-sm bg-light fw-bold text-primary pe-5" 
-                              id="voter_identitas_${v.id}" 
+                              id="voter_identitas_${escHtml_(v.id)}" 
                               placeholder="••••••" 
                               maxlength="6" 
                               minlength="6" 
@@ -16597,10 +16631,10 @@ function cetakDokumenSurat(p) {
                             
                             <button type="button" 
                                     class="btn btn-link position-absolute top-50 end-0 translate-middle-y text-muted text-decoration-none pe-3 py-0" 
-                                    onclick="toggleLihatKodeVote('${v.id}')" 
+                                    onclick="toggleLihatKodeVote('${escHtml_(v.id)}')" 
                                     style="z-index: 5; box-shadow: none;" 
                                     title="Lihat / Sembunyikan Kode">
-                              <i class="fas fa-eye" id="icon_eye_vote_${v.id}"></i>
+                              <i class="fas fa-eye" id="icon_eye_vote_${escHtml_(v.id)}"></i>
                             </button>
                           </div>
         
@@ -18583,7 +18617,7 @@ function cetakDokumenSurat(p) {
                           // Cek Status Saklar & JID Grup
                           let rawMode = (typeof appSettings !== 'undefined' && appSettings['wa_mode_otomatis']) || '';
                           let isGatewayAktif = String(rawMode).toLowerCase().trim() === 'aktif' || String(rawMode).toLowerCase().trim() === 'true' || rawMode === true || rawMode === 'Ya'; 
-                          let noGrupTujuan = (typeof appSettings !== 'undefined' && (appSettings['wa_group_jid'] || appSettings['whatsapp_group_jid'] || appSettings['grup_jid'])) || '6287834250249-1630667600@g.us';
+                          let noGrupTujuan = (typeof appSettings !== 'undefined' && (appSettings['wa_group_jid'] || appSettings['whatsapp_group_jid'] || appSettings['grup_jid'])) || '';
               
                           // JIKA SAKLAR AKTIF & NOMOR GRUP ADA -> KIRIM OTOMATIS VIA GATEWAY
                           if (isGatewayAktif && noGrupTujuan) {
@@ -19049,7 +19083,7 @@ function cetakDokumenSurat(p) {
                           // Cek Status Saklar & JID Grup
                           let rawMode = (typeof appSettings !== 'undefined' && appSettings['wa_mode_otomatis']) || '';
                           let isGatewayAktif = String(rawMode).toLowerCase().trim() === 'aktif' || String(rawMode).toLowerCase().trim() === 'true' || rawMode === true || rawMode === 'Ya'; 
-                          let noGrupTujuan = (typeof appSettings !== 'undefined' && (appSettings['wa_group_jid'] || appSettings['whatsapp_group_jid'] || appSettings['grup_jid'])) || '6287834250249-1630667600@g.us';
+                          let noGrupTujuan = (typeof appSettings !== 'undefined' && (appSettings['wa_group_jid'] || appSettings['whatsapp_group_jid'] || appSettings['grup_jid'])) || '';
               
                           // JIKA SAKLAR AKTIF & NOMOR GRUP ADA -> KIRIM OTOMATIS VIA GATEWAY
                           if (isGatewayAktif && noGrupTujuan) {
@@ -19572,8 +19606,7 @@ function cetakDokumenSurat(p) {
             }
           }
         
-          // 15. WhatsApp Gateway
-          setVal('api_wa_url', settings['api_wa_url']);
+          // 15. WhatsApp Gateway (URL & kredensial tersimpan di Script Properties server)
           setVal('set_wa_group_jid', settings['wa_group_jid']);
           setVal('set_wa_group_pengurus_jid', settings['wa_group_pengurus_jid']);
           setVal('set_wa_polisi', settings['wa_polisi']);
@@ -21387,7 +21420,7 @@ function cetakDokumenSurat(p) {
               expired: tglExpiredStr,
               sisaHari: sisaHari,
               namaApp: namaApp,
-              waDeveloper: "6281314141770"
+              waDeveloper: String(res.data.waDeveloper || '')
             };
         
             const elPaket = document.getElementById('label-paket-lisensi');
