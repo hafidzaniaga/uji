@@ -3,7 +3,7 @@
 <head>
 
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://*.googleusercontent.com https://ssl.gstatic.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://assets.mixkit.co https://cdn.aladhan.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.ipify.org https://wa-gw-production.up.railway.app https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -3634,7 +3634,7 @@
                 </button>
               </li>
               
-              <li class="nav-item" role="presentation"><button class="nav-link fw-bold text-success" data-bs-toggle="tab" data-bs-target="#pane-drive" type="button" role="tab"><i class="fab fa-google-drive me-2"></i>Drive & Backup</button></li>
+              <li class="nav-item" role="presentation"><button class="nav-link fw-bold text-success" data-bs-toggle="tab" data-bs-target="#pane-drive" type="button" role="tab"><i class="fab fa-google-drive me-2"></i>4. Drive & Backup</button></li>
 <li class="nav-item" role="presentation">
                 <button class="nav-link fw-bold text-success" id="tab-btn-cctv" data-bs-toggle="tab" data-bs-target="#pane-cctv" type="button" role="tab">
                   <i class="fas fa-video me-2"></i>5. CCTV
@@ -3697,8 +3697,8 @@
                           <select class="form-select shadow-sm" id="set_kop_bunga_tipe">
                             <option value="Tanpa Bunga">Tanpa Bunga (0%)</option>
                             <option value="Harian">Harian</option>
-                            <option value="Mingguan">Mingguan</option>
-                            <option value="Bulanan">Bulanan</option>
+                            <option value="Mingguan">Mingguan (tiap Senin)</option>
+                            <option value="Bulanan">Bulanan (tiap tanggal 1)</option>
                             <option value="Tahunan">Tahunan</option>
                           </select>
                         </div>
@@ -4096,11 +4096,7 @@
                     </form>
                   </div>
                 </div>
-              </div>
-
-              
-
-              <div class="tab-pane fade" id="pane-drive" role="tabpanel"><div class="card shadow-sm border-0"><div class="card-body p-4"><h5 class="fw-bold">Google Drive & Backup Database</h5><p class="small text-muted">Dipakai untuk foto unggahan warga, dokumentasi notulen, dan backup.</p><div class="row g-3"><div class="col-12"><label class="form-label small fw-bold">URL Folder Google Drive</label><input type="url" class="form-control" id="inputNamaFolderDrive" placeholder="https://drive.google.com/drive/folders/..."></div><div class="col-md-4"><label class="form-label small fw-bold">Backup otomatis</label><select class="form-select" id="bk_backup_jadwal_aktif"><option value="Nonaktif">Nonaktif</option><option value="Aktif">Aktif</option></select></div><div class="col-md-4"><label class="form-label small fw-bold">Frekuensi</label><select class="form-select" id="bk_backup_frekuensi"><option value="Harian">Harian</option><option value="Mingguan">Mingguan</option><option value="Bulanan">Bulanan</option></select></div><div class="col-md-4"><label class="form-label small fw-bold">Jam</label><input type="time" class="form-control" id="bk_backup_jam" value="02:00"></div><div class="col-md-4"><label class="form-label small fw-bold">Hari (mingguan)</label><select class="form-select" id="bk_backup_hari_minggu"><option value="MONDAY">Senin</option><option value="TUESDAY">Selasa</option><option value="WEDNESDAY">Rabu</option><option value="THURSDAY">Kamis</option><option value="FRIDAY">Jumat</option><option value="SATURDAY">Sabtu</option><option value="SUNDAY">Minggu</option></select></div><div class="col-md-4"><label class="form-label small fw-bold">Tanggal 1-28 (bulanan)</label><input type="number" min="1" max="28" class="form-control" id="bk_backup_tanggal_bulan" value="1"></div></div><button type="button" class="btn btn-success mt-3 me-2" onclick="simpanDriveBackup()">Simpan</button><button type="button" class="btn btn-outline-success mt-3" onclick="backupSekarang()">Backup Sekarang</button></div></div><div class="card shadow-sm border-0 mt-3">
+              <div class="card shadow-sm border-0 mt-3">
                   <div class="card-body p-4">
                     <form onsubmit="saveSettingBagian(event, { 'jenis_permohonan': document.getElementById('set_jenis_permohonan').value }, this)">
                       <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fas fa-file-signature text-primary me-2"></i>Layanan Permohonan Surat</h5>
@@ -4112,6 +4108,11 @@
                     </form>
                   </div>
                 </div>
+</div>
+
+              
+
+              <div class="tab-pane fade" id="pane-drive" role="tabpanel"><div class="card shadow-sm border-0"><div class="card-body p-4"><h5 class="fw-bold">Google Drive & Backup Database</h5><p class="small text-muted">Dipakai untuk foto unggahan warga, dokumentasi notulen, dan backup.</p><div class="row g-3"><div class="col-12"><label class="form-label small fw-bold">URL Folder Google Drive</label><input type="url" class="form-control" id="inputNamaFolderDrive" placeholder="https://drive.google.com/drive/folders/..."></div><div class="col-md-4"><label class="form-label small fw-bold">Backup otomatis</label><select class="form-select" id="bk_backup_jadwal_aktif"><option value="Nonaktif">Nonaktif</option><option value="Aktif">Aktif</option></select></div><div class="col-md-4"><label class="form-label small fw-bold">Frekuensi</label><select class="form-select" id="bk_backup_frekuensi"><option value="Harian">Harian</option><option value="Mingguan">Mingguan</option><option value="Bulanan">Bulanan</option></select></div><div class="col-md-4"><label class="form-label small fw-bold">Jam</label><input type="time" class="form-control" id="bk_backup_jam" value="02:00"></div></div><button type="button" class="btn btn-success mt-3 me-2" onclick="simpanDriveBackup()">Simpan</button><button type="button" class="btn btn-outline-success mt-3" onclick="backupSekarang()">Backup Sekarang</button></div></div>
 </div>
 <!-- 5. TAB CCTV -->
               <div class="tab-pane fade" id="pane-cctv" role="tabpanel">
@@ -4778,7 +4779,8 @@
                       <div class="col-12"><small class="text-muted">Contoh: jumlah 5 dan mulai 1 menghasilkan RT 001-005. Rentang nomor yang diizinkan 001 sampai 100. Daftar RT di dashboard, pendaftaran pengurus, dan akun mengikuti pengaturan ini.</small></div>
                     </div>
                     <button type="submit" class="btn btn-success fw-bold px-4"><i class="fas fa-save me-1"></i>Simpan Penomoran RT</button>
-                  </form>
+                  <div class="form-check form-switch mt-3"><input class="form-check-input" type="checkbox" id="set_filter_rt_aktif" checked onchange="simpanFilterRt(this)"><label class="form-check-label fw-bold small" for="set_filter_rt_aktif">Filter RT di dashboard warga aktif</label></div>
+</form>
                 </div></div>
               </div>
 
@@ -9052,15 +9054,13 @@
           cctvList.forEach((cam) => {
             if (cam.url && cam.url.trim() !== '') {
               hasActiveCctv = true;
-              const contentRender = cam.url.trim().startsWith('<iframe')
-                ? cam.url.replace('<iframe', '<iframe class="w-100 h-100 rounded-3 border-0"')
-                : `<iframe src="${cam.url}" class="w-100 h-100 rounded-3 border-0" allowfullscreen></iframe>`;
-        
+              const u = urlCctv(cam.url);
+              const contentRender = u ? `<iframe src="${amanHtml(u)}" class="w-100 h-100 rounded-3 border-0" allowfullscreen></iframe>` : `<p class="text-white small p-3">URL harus diawali https://</p>`;
               container.innerHTML += `
                 <div class="col-xl-3 col-md-6 mb-3">
                   <div class="card card-custom shadow-sm border-0 h-100">
                     <div class="card-header bg-success text-white fw-bold d-flex justify-content-between align-items-center">
-                      <span><i class="fas fa-video me-2"></i>${cam.nama}</span>
+                      <span><i class="fas fa-video me-2"></i>${amanHtml(cam.nama)}</span>
                       <span class="badge bg-danger animate-pulse">● LIVE</span>
                     </div>
                     <div class="card-body p-2" style="height: 320px; background: #000; border-radius: 0 0 16px 16px;">
@@ -13403,7 +13403,7 @@
                 document.getElementById('set_iuran_warga').value = (iuran !== undefined && iuran !== '') ? iuran : 0;  
                 let denda = appSettings['denda_ronda'];
                 document.getElementById('set_denda_ronda').value = (denda !== undefined && denda !== '') ? denda : 0;
-                document.getElementById('set_jumlah_rt').value = appSettings['jumlah_rt'] || 20;
+                terapkanFilterRt(appSettings['filter_rt_aktif']); document.getElementById('set_jumlah_rt').value = appSettings['jumlah_rt'] || 20;
                 document.getElementById('set_nomor_rt_awal').value = appSettings['nomor_rt_awal'] || 1; 
                 
                 let bungaTipe = document.getElementById('set_kop_bunga_tipe');
@@ -13562,7 +13562,7 @@
               
                       // 1. Identitas Aplikasi
                       let elApp = document.getElementById('set_nama_aplikasi'); if (elApp) elApp.value = appSettings['nama_aplikasi'] || '';
-                      let elJmlRt = document.getElementById('set_jumlah_rt'); if (elJmlRt) elJmlRt.value = appSettings['jumlah_rt'] || 20;
+                      terapkanFilterRt(appSettings['filter_rt_aktif']); let elJmlRt = document.getElementById('set_jumlah_rt'); if (elJmlRt) elJmlRt.value = appSettings['jumlah_rt'] || 20;
                       let elRtAwal = document.getElementById('set_nomor_rt_awal'); if (elRtAwal) elRtAwal.value = appSettings['nomor_rt_awal'] || 1;  
                       let elKomplek = document.getElementById('set_nama_komplek'); if (elKomplek) elKomplek.value = appSettings['nama_komplek'] || '';  
                       let elDomisili = document.getElementById('set_domisili'); if (elDomisili) elDomisili.value = appSettings['domisili'] || '';  
@@ -14273,7 +14273,15 @@
                   .no-print { display: none; }
                 }
               </style>
-            </head>
+            <style>
+#pengaturanTab{flex-wrap:wrap!important;overflow:visible!important;white-space:normal!important;gap:2px}
+#pengaturanTab .nav-link{font-size:.82rem;padding:.45rem .65rem}
+#pengaturanTab~.tab-content{max-width:100%;overflow-x:hidden}
+#pengaturanTab~.tab-content h5{font-size:1rem}
+@media(max-width:576px){#pengaturanTab .nav-item{flex:1 1 48%}#pengaturanTab .nav-link{width:100%;text-align:left;font-size:.76rem}}
+body.rt-off [onclick*="bukaFilterRt"],body.rt-off [data-rt-badge]{display:none!important}
+</style>
+</head>
             <body onload="setTimeout(function(){ window.print(); window.onafterprint = function(){ window.close(); }; }, 350);">
               ${kopHTML}
               ${pembukaHTML}
@@ -19501,8 +19509,6 @@ function cetakDokumenSurat(p) {
           const p = {
             'nama_aplikasi': getVal('set_nama_aplikasi') || 'SI-GAS',
             'nama_komplek': getVal('set_nama_komplek'),
-            'nama_folder_drive': getVal('inputNamaFolderDrive'),
-            'folder_dokumentasi': getVal('inputNamaFolderDrive'),
             'domisili': getVal('set_domisili'),
             'logo': finalLogo,
             'moto': getVal('set_moto'),
@@ -25752,13 +25758,18 @@ function pubIsiOpsiRt(id) {
 document.addEventListener('show.bs.modal', function () { pubIsiOpsiRt('user_rt'); pubIsiOpsiRt('reg_pgr_rt'); });
 </script>
 <script>
+function terapkanFilterRt(v){const on=v!=='Nonaktif';document.body.classList.toggle('rt-off',!on);const c=document.getElementById('set_filter_rt_aktif');if(c)c.checked=on;if(!on&&window.pubRtAktif&&typeof resetRtPublik==='function')resetRtPublik();}
+function simpanFilterRt(c){const v=c.checked?'Aktif':'Nonaktif';const batal=m=>{c.checked=!c.checked;Swal.fire('Gagal',m||'Tidak tersimpan','error');};google.script.run.withSuccessHandler(r=>{if(!r||!r.success)return batal(r&&r.message);if(typeof appSettings!=='undefined'&&appSettings)appSettings.filter_rt_aktif=v;terapkanFilterRt(v);}).withFailureHandler(e=>batal(e.message)).updateAppSettingsBulk(localStorage.getItem('sigas_token'),{filter_rt_aktif:v});}
+window.addEventListener('load',()=>google.script.run.withSuccessHandler(r=>{if(r&&r.data)terapkanFilterRt(r.data.filter_rt_aktif);}).withFailureHandler(()=>{}).getAppSettings());
+function amanHtml(t){return String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');}
+function urlCctv(t){const m=String(t||'').match(/src\s*=\s*["']([^"']+)/i);const u=(m?m[1]:String(t||'')).trim();return /^https:\/\/[^\s"'<>]+$/i.test(u)?u:'';}
 function isiFormCctvBackup(s){const w=document.getElementById('wrap-set-cctv');if(w){w.innerHTML='';for(let i=1;i<=16;i++){w.insertAdjacentHTML('beforeend',`<div class="col-md-6"><label class="form-label small fw-bold">Channel ${i}</label><input class="form-control mb-1" id="set_cctv_${i}_nama" placeholder="Nama titik"><input class="form-control" id="set_cctv_${i}_url" placeholder="URL / embed"></div>`);['nama','url'].forEach(k=>document.getElementById(`set_cctv_${i}_${k}`).value=s[`cctv_${i}_${k}`]||'');}}
-document.querySelectorAll('[id^="bk_"]').forEach(e=>{const v=s[e.id.slice(3)];if(v)e.value=v;});}
+document.querySelectorAll('[id^="bk_"]').forEach(e=>{let v=s[e.id.slice(3)];if(e.type==='time')v=(String(v||'').match(/\d{2}:\d{2}/)||[''])[0];if(v)e.value=v;});}
 function simpanCctv(e,f){const o={};f.querySelectorAll('[id^="set_cctv_"]').forEach(x=>o[x.id.slice(4)]=x.value);saveSettingBagian(e,o,f);}
-function simpanDriveBackup(){const u=document.getElementById('inputNamaFolderDrive').value.trim();const o={nama_folder_drive:u,folder_dokumentasi:u};document.querySelectorAll('[id^="bk_"]').forEach(e=>o[e.id.slice(3)]=e.value);const t=localStorage.getItem('sigas_token');const gagal=e=>Swal.fire('Gagal',e.message||'','error');
+function simpanDriveBackup(){const u=document.getElementById('inputNamaFolderDrive').value.trim();const o={nama_folder_drive:u,folder_dokumentasi:u};document.querySelectorAll('[id^="bk_"]').forEach(e=>o[e.id.slice(3)]=e.type==='time'?'J'+e.value:e.value);if(!u){Swal.fire('URL kosong','Isi URL folder Google Drive dulu.','warning');return;}const t=localStorage.getItem('sigas_token');const gagal=e=>Swal.fire('Gagal',e.message||'','error');
 google.script.run.withSuccessHandler(()=>google.script.run.withSuccessHandler(r=>Swal.fire('Jadwal',r.message,r.success?'success':'error')).withFailureHandler(gagal).pasangTriggerBackupOtomatis(t)).withFailureHandler(gagal).saveSettingSebagian_(o);}
 function backupSekarang(){Swal.fire({title:'Memproses backup...',didOpen:()=>Swal.showLoading()});google.script.run.withSuccessHandler(r=>Swal.fire(r.success?'Selesai':'Gagal',r.message,r.success?'success':'error')).withFailureHandler(e=>Swal.fire('Gagal',e.message,'error')).backupDatabaseManual(localStorage.getItem('sigas_token'));}
-document.addEventListener('click',e=>{const b=e.target.closest('button,a,[onclick]'),t=localStorage.getItem('sigas_token');if(!b||!t)return;const n=(b.innerText||b.title||b.id||'').trim().slice(0,80);if(n)google.script.run.withFailureHandler(()=>{}).catatKlik(t,n);},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button,a,[onclick]'),t=localStorage.getItem('sigas_token');if(!b||!t)return;const n=(b.innerText||b.title||b.id||'').trim().slice(0,80);if(n)google.script.run.withSuccessHandler(()=>{}).withFailureHandler(()=>{}).catatKlik(t,n);},true);
 </script>
 </body>
 </html>
