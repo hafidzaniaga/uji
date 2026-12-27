@@ -1558,7 +1558,18 @@
     </div>
   </div>
 
-  <!-- HALAMAN LOGIN ADMIN / UMKM -->  <!-- HALAMAN LOGIN ADMIN / UMKM -->
+  <!-- TOMBOL AI GEMINI KHUSUS SUPERADMIN (TEXT PROMPT) -->
+  <button id="btn-ai-prompt" class="btn text-white rounded-circle shadow-lg" style="position: fixed; bottom: 28px; right: 28px; width: 50px; height: 50px; padding: 0; display: none; z-index: 9999; background: linear-gradient(135deg, #1a73e8 0%, #6f42c1 100%); border: 2px solid rgba(255, 255, 255, 0.85);" onclick="openGeminiPrompt()" title="AI Gemini Assistant">
+    <span class="d-flex align-items-center justify-content-center w-100 h-100">
+      <!-- Ikon Sparkle Gemini -->
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C12.3 7.2 16.8 11.7 22 12C16.8 12.3 12.3 16.8 12 22C11.7 16.8 7.2 12.3 2 12C7.2 11.7 11.7 7.2 12 2Z" />
+        <path d="M5 2C5.15 4.2 6.8 5.85 9 6C6.8 6.15 5.15 7.8 5 10C4.85 7.8 3.2 6.15 1 6C3.2 5.85 4.85 4.2 5 2Z" opacity="0.85" />
+      </svg>
+    </span>
+  </button>
+
+  <!-- HALAMAN LOGIN ADMIN / UMKM -->
   <div id="login-page" style="display:none;">
     <div class="login-card">
       <div class="text-end mb-2">
@@ -3652,11 +3663,6 @@
                 </button>
               </li>
               <li class="nav-item" role="presentation">
-                <button class="nav-link fw-bold text-success" id="tab-btn-backup" data-bs-toggle="tab" data-bs-target="#pane-backup" type="button" role="tab" onclick="typeof toggleBackupJadwalUI==='function'&&toggleBackupJadwalUI()">
-                  <i class="fab fa-google-drive me-2"></i>8. Koneksi &amp; Backup
-                </button>
-              </li>
-              <li class="nav-item" role="presentation">
                 <button class="nav-link fw-bold text-success" id="tab-btn-tentang" data-bs-toggle="tab" data-bs-target="#pane-tentang" type="button" role="tab">
                   <i class="fas fa-info-circle me-2"></i>Tentang Aplikasi
                 </button>
@@ -4124,236 +4130,32 @@
               <div class="tab-pane fade" id="pane-cctv" role="tabpanel">
                 <div class="card shadow-sm border-0">
                   <div class="card-body p-4">
-                    <form onsubmit="saveSettingCctv16(event, this)">
-                      <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fas fa-video text-info me-2"></i>Streaming CCTV Lingkungan (16 Channel)</h5>
-                      <p class="text-muted small">Isi channel yang digunakan saja. Channel kosong tidak akan ditampilkan.</p>
-                      <div class="row g-3 mb-4">
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 1</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_1_nama" placeholder="CCTV 1">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 1</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_1_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
+                    <form onsubmit="saveSettingBagian(event, { 'cctv_1_nama': document.getElementById('set_cctv_1_nama').value, 'cctv_1_url': document.getElementById('set_cctv_1_url').value, 'cctv_2_nama': document.getElementById('set_cctv_2_nama').value, 'cctv_2_url': document.getElementById('set_cctv_2_url').value }, this)">
+                      <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fas fa-video text-info me-2"></i>Streaming CCTV Lingkungan</h5>
+                      <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                          <div class="p-3 bg-light border rounded">
+                            <label class="form-label fw-bold small text-dark">Nama Titik CCTV 1</label>
+                            <input type="text" class="form-control mb-3 shadow-sm bg-white" id="set_cctv_1_nama">
+                            <label class="form-label fw-bold small text-dark">URL / Embed Link CCTV 1</label>
+                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_1_url" rows="2"></textarea>
                           </div>
                         </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 2</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_2_nama" placeholder="CCTV 2">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 2</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_2_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
-                          </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 3</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_3_nama" placeholder="CCTV 3">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 3</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_3_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
-                          </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 4</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_4_nama" placeholder="CCTV 4">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 4</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_4_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
-                          </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 5</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_5_nama" placeholder="CCTV 5">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 5</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_5_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
-                          </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 6</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_6_nama" placeholder="CCTV 6">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 6</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_6_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
-                          </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 7</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_7_nama" placeholder="CCTV 7">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 7</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_7_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
-                          </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 8</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_8_nama" placeholder="CCTV 8">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 8</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_8_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
-                          </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 9</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_9_nama" placeholder="CCTV 9">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 9</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_9_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
-                          </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 10</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_10_nama" placeholder="CCTV 10">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 10</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_10_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
-                          </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 11</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_11_nama" placeholder="CCTV 11">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 11</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_11_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
-                          </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 12</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_12_nama" placeholder="CCTV 12">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 12</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_12_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
-                          </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 13</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_13_nama" placeholder="CCTV 13">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 13</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_13_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
-                          </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 14</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_14_nama" placeholder="CCTV 14">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 14</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_14_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
-                          </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 15</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_15_nama" placeholder="CCTV 15">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 15</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_15_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
-                          </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                          <div class="p-3 bg-light border rounded h-100">
-                            <label class="form-label fw-bold small text-dark">Nama CCTV 16</label>
-                            <input type="text" class="form-control mb-2 shadow-sm bg-white" id="set_cctv_16_nama" placeholder="CCTV 16">
-                            <label class="form-label small fw-bold text-dark">URL / Embed CCTV 16</label>
-                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_16_url" rows="2" placeholder="https://... atau &lt;iframe ...&gt;"></textarea>
+                        <div class="col-md-6">
+                          <div class="p-3 bg-light border rounded">
+                            <label class="form-label small fw-bold text-dark">Nama Titik CCTV 2</label>
+                            <input type="text" class="form-control mb-3 shadow-sm bg-white" id="set_cctv_2_nama">
+                            <label class="form-label small fw-bold text-dark">URL / Embed Link CCTV 2</label>
+                            <textarea class="form-control shadow-sm bg-white" id="set_cctv_2_url" rows="2"></textarea>
                           </div>
                         </div>
                       </div>
-                      <button type="submit" class="btn btn-success px-4 py-2 fw-bold shadow-sm"><i class="fas fa-save me-2"></i> Simpan Pengaturan CCTV (16 Channel)</button>
+                      <button type="submit" class="btn btn-success px-4 py-2 fw-bold shadow-sm"><i class="fas fa-save me-2"></i> Simpan Pengaturan CCTV</button>
                     </form>
                   </div>
                 </div>
               </div>
 
-
-              <!-- 8. TAB KONEKSI & BACKUP -->
-              <div class="tab-pane fade" id="pane-backup" role="tabpanel">
-                <div class="card shadow-sm border-0">
-                  <div class="card-body p-4">
-                    <form onsubmit="saveSettingBagian(event, {
-                      'backend_url': document.getElementById('set_backend_url').value,
-                      'url_drive_foto': document.getElementById('set_url_drive_foto').value,
-                      'backup_jadwal_aktif': document.getElementById('set_backup_aktif').value,
-                      'backup_frekuensi': document.getElementById('set_backup_frekuensi').value,
-                      'backup_jam': document.getElementById('set_backup_jam').value,
-                      'backup_hari_minggu': document.getElementById('set_backup_hari_minggu').value,
-                      'backup_tanggal_bulan': document.getElementById('set_backup_tanggal_bulan').value,
-                      'backup_format': document.getElementById('set_backup_format').value
-                    }, this)">
-                      <h5 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="fab fa-google-drive text-success me-2"></i>Koneksi Backend &amp; Backup Database</h5>
-
-                      <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                          <label class="form-label text-muted small fw-semibold">URL Backend Web App (Google Apps Script)</label>
-                          <div class="input-group">
-                            <span class="input-group-text bg-light text-muted"><i class="fas fa-link"></i></span>
-                            <input type="url" class="form-control" id="set_backend_url" placeholder="https://script.google.com/macros/s/.../exec">
-                          </div>
-                          <div class="form-text">Kosongkan bila halaman ini sudah dibuka dari URL Web App /exec.</div>
-                        </div>
-                        <div class="col-md-6">
-                          <label class="form-label text-muted small fw-semibold">URL Google Drive (Folder Foto &amp; Backup)</label>
-                          <div class="input-group">
-                            <span class="input-group-text bg-light text-warning"><i class="fab fa-google-drive"></i></span>
-                            <input type="url" class="form-control" id="set_url_drive_foto" placeholder="https://drive.google.com/drive/folders/ID_FOLDER">
-                          </div>
-                          <div class="form-text">Folder ini dipakai untuk foto warga dashboard, dokumentasi notulen rapat, dan file backup database (Excel/PDF). Pastikan folder dapat diakses akun pemilik Apps Script.</div>
-                        </div>
-                      </div>
-
-                      <div class="p-3 bg-light border rounded mb-3">
-                        <h6 class="fw-bold mb-3"><i class="fas fa-clock text-primary me-2"></i>Jadwal Backup Otomatis</h6>
-                        <div class="row g-3">
-                          <div class="col-md-3">
-                            <label class="form-label small fw-bold">Status Backup</label>
-                            <select class="form-select" id="set_backup_aktif">
-                              <option value="Nonaktif">Nonaktif</option>
-                              <option value="Aktif">Aktif</option>
-                            </select>
-                          </div>
-                          <div class="col-md-3">
-                            <label class="form-label small fw-bold">Frekuensi</label>
-                            <select class="form-select" id="set_backup_frekuensi" onchange="toggleBackupJadwalUI()">
-                              <option value="Harian">Setiap Hari</option>
-                              <option value="Mingguan">Setiap Minggu</option>
-                              <option value="Bulanan">Setiap Bulan</option>
-                            </select>
-                          </div>
-                          <div class="col-md-2">
-                            <label class="form-label small fw-bold">Jam</label>
-                            <input type="time" class="form-control" id="set_backup_jam" value="02:00">
-                          </div>
-                          <div class="col-md-2" id="wrap_backup_hari">
-                            <label class="form-label small fw-bold">Hari (Mingguan)</label>
-                            <select class="form-select" id="set_backup_hari_minggu">
-                              <option value="MONDAY">Senin</option><option value="TUESDAY">Selasa</option><option value="WEDNESDAY">Rabu</option>
-                              <option value="THURSDAY">Kamis</option><option value="FRIDAY">Jumat</option><option value="SATURDAY">Sabtu</option><option value="SUNDAY">Minggu</option>
-                            </select>
-                          </div>
-                          <div class="col-md-2" id="wrap_backup_tanggal" style="display:none;">
-                            <label class="form-label small fw-bold">Tanggal (Bulanan)</label>
-                            <input type="number" min="1" max="28" class="form-control" id="set_backup_tanggal_bulan" value="1">
-                          </div>
-                          <div class="col-md-2">
-                            <label class="form-label small fw-bold">Format</label>
-                            <select class="form-select" id="set_backup_format">
-                              <option value="Excel+PDF">Excel + PDF</option>
-                              <option value="Excel">Excel saja</option>
-                              <option value="PDF">PDF saja</option>
-                            </select>
-                          </div>
-                        </div>
-                        <small class="text-muted d-block mt-2">Backup otomatis akan membuat file Excel (Spreadsheet copy + XLSX) dan/atau PDF ringkasan database di folder Google Drive yang dipilih.</small>
-                      </div>
-
-                      <div class="d-flex flex-wrap gap-2 align-items-center">
-                        <button type="submit" class="btn btn-success px-4 py-2 fw-bold shadow-sm"><i class="fas fa-save me-2"></i> Simpan Koneksi &amp; Jadwal Backup</button>
-                        <button type="button" class="btn btn-outline-primary px-4 py-2 fw-bold" onclick="jalankanBackupManual()"><i class="fas fa-database me-2"></i> Backup Sekarang</button>
-                        <button type="button" class="btn btn-outline-secondary px-4 py-2 fw-bold" onclick="pasangTriggerBackupUI()"><i class="fas fa-sync me-2"></i> Pasang/Perbarui Trigger Backup</button>
-                      </div>
-                      <div id="statusBackupInfo" class="small text-muted mt-3"></div>
-                    </form>
-                  </div>
-                </div>
-              </div>
               <!-- 6. TAB KELOLA LAPAK UMKM (TAMPIL LANGSUNG DI HALAMAN) -->
               <div class="tab-pane fade" id="pane-umkm" role="tabpanel">
                 <div class="card shadow-sm border-0">
@@ -4724,8 +4526,34 @@
                     </div>
                   </div>
 
-                  <div class="alert alert-info border-0 shadow-sm rounded-3 mb-3">
-                    <i class="fas fa-info-circle me-2"></i>Pengaturan <b>Koneksi Backend & URL Google Drive</b> serta <b>jadwal backup otomatis</b> sudah dipindahkan ke menu <b>Pengaturan</b> &gt; tab <b>Koneksi &amp; Backup</b>.
+                  <!-- KARTU 2: INTEGRASI BACKEND & GOOGLE DRIVE -->
+                  <div class="card shadow-sm border-0 rounded-3 mb-3">
+                    <div class="card-header bg-white border-bottom py-3">
+                      <h6 class="fw-bold mb-0" style="color: #6f42c1;">
+                        <i class="fab fa-google-drive me-2"></i>Koneksi Backend & Cloud Drive
+                      </h6>
+                    </div>
+                    <div class="card-body p-3 p-md-4">
+                      <div class="row g-3">
+                        <!-- URL Backend -->
+                        <div class="col-md-6">
+                          <label class="form-label text-muted small fw-semibold">URL Backend Web App (Google Apps Script)</label>
+                          <div class="input-group">
+                            <span class="input-group-text bg-light text-muted"><i class="fas fa-link"></i></span>
+                            <input type="url" class="form-control" id="set_backend_url" placeholder="https://script.google.com/macros/s/.../exec">
+                          </div>
+                        </div>
+
+                        <!-- Folder Drive -->
+                        <div class="col-md-6">
+                          <label class="form-label text-muted small fw-semibold">Nama Folder Dokumentasi di Google Drive</label>
+                          <div class="input-group">
+                            <span class="input-group-text bg-light text-warning"><i class="fas fa-folder"></i></span>
+                            <input type="text" id="inputNamaFolderDrive" class="form-control" placeholder="DOKUMENTASI_WARGA">
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
                   <!-- KARTU 3: PENGATURAN VISIBILITAS FITUR & AKSES PORTAL -->
@@ -9282,45 +9110,43 @@
           const container = document.getElementById('container-grid-cctv');
           if (!container) return;
           container.innerHTML = '';
-
-          const cctvList = [];
-          for (let n = 1; n <= 16; n++) {
-            cctvList.push({
-              nama: settings['cctv_' + n + '_nama'] || ('CCTV ' + n),
-              url: settings['cctv_' + n + '_url'] || ''
-            });
-          }
-
+        
+          const cctvList = [
+            { nama: settings['cctv_1_nama'] || 'CCTV Titik 1 (Gerbang Utama)', url: settings['cctv_1_url'] || '' },
+            { nama: settings['cctv_2_nama'] || 'CCTV Titik 2 (Area Warga)', url: settings['cctv_2_url'] || '' }
+          ];
+        
           let hasActiveCctv = false;
           cctvList.forEach((cam) => {
-            if (cam.url && String(cam.url).trim() !== '') {
+            if (cam.url && cam.url.trim() !== '') {
               hasActiveCctv = true;
-              const raw = String(cam.url).trim();
-              const contentRender = raw.startsWith('<iframe')
-                ? raw.replace('<iframe', '<iframe class="w-100 h-100 rounded-3 border-0"')
-                : `<iframe src="${raw}" class="w-100 h-100 rounded-3 border-0" allowfullscreen loading="lazy"></iframe>`;
-
+              const contentRender = cam.url.trim().startsWith('<iframe')
+                ? cam.url.replace('<iframe', '<iframe class="w-100 h-100 rounded-3 border-0"')
+                : `<iframe src="${cam.url}" class="w-100 h-100 rounded-3 border-0" allowfullscreen></iframe>`;
+        
               container.innerHTML += `
-                <div class="col-xl-3 col-lg-4 col-md-6 col-12 mb-3">
+                <div class="col-lg-6 col-md-12 mb-3">
                   <div class="card card-custom shadow-sm border-0 h-100">
-                    <div class="card-header bg-success text-white fw-bold d-flex justify-content-between align-items-center py-2">
-                      <span class="text-truncate" title="${cam.nama}"><i class="fas fa-video me-2"></i>${cam.nama}</span>
-                      <span class="badge bg-danger rounded-pill px-2 shadow-sm"><i class="fas fa-circle small me-1 blink-dot"></i> LIVE</span>
+                    <div class="card-header bg-success text-white fw-bold d-flex justify-content-between align-items-center">
+                      <span><i class="fas fa-video me-2"></i>${cam.nama}</span>
+                      <span class="badge bg-danger animate-pulse">● LIVE</span>
                     </div>
-                    <div class="card-body p-0 bg-dark" style="height: 240px; position: relative; border-radius: 0 0 12px 12px;">
+                    <div class="card-body p-2" style="height: 320px; background: #000; border-radius: 0 0 16px 16px;">
                       ${contentRender}
                     </div>
                   </div>
                 </div>`;
             }
           });
-
+        
           if (!hasActiveCctv) {
             container.innerHTML = `
-              <div class="col-12 text-center py-5 text-muted">
-                <i class="fas fa-video-slash fa-4x mb-3 opacity-25"></i>
-                <h6 class="fw-bold">Belum Ada Kamera Aktif</h6>
-                <p class="small">Hubungkan URL CCTV di Pengaturan &gt; CCTV (hingga 16 channel).</p>
+              <div class="col-12 text-center py-5">
+                <div class="alert alert-warning d-inline-block p-4">
+                  <i class="fas fa-exclamation-triangle fa-2x mb-2 text-warning"></i>
+                  <h5>Belum Ada CCTV yang Aktif</h5>
+                  <p class="text-muted small mb-0">Pengurus belum mengatur URL streaming CCTV pada menu Pengaturan Sistem.</p>
+                </div>
               </div>`;
           }
         }
@@ -10372,15 +10198,7 @@
             return;
           }
         
-          // 3. Catat aktivitas UI penting (best-effort, tidak mengganggu navigasi)
-          try {
-            if (typeof callServer === 'function' && mId && mId !== 'menu-dashboard') {
-              const judul = (el && (el.innerText||el.textContent)) ? String(el.innerText||el.textContent).trim().replace(/\s+/g,' ').slice(0,60) : mId;
-              callServer('catatLogAktivitas', [judul ? ('Buka menu: ' + judul) : ('Buka menu: ' + mId), 'menu_id=' + mId]).catch(function(){});
-            }
-          } catch(e) {}
-
-        // 4. Validasi: Cek apakah menu yang diklik ada di daftar sidebar pengguna saat ini
+          // 3. Validasi: Cek apakah menu yang diklik ada di daftar sidebar pengguna saat ini
           const menuDiSidebar = document.querySelector(`#sidebar-menu a[onclick*="${mId}"]`);
           
           // Jika menu tidak ada di sidebar (misal: diklik dari ikon atas oleh akun terbatas), tolak akses
@@ -10487,6 +10305,10 @@
                   
                   renderMenu(); 
                   hideLoading(); 
+                  
+                  let btnAi = document.getElementById('btn-ai-prompt');
+                  if(btnAi) btnAi.style.display = (currentUser.role === 'Superadmin') ? 'block' : 'none';
+                  
                   resetIdleTimer();
                   if(typeof fetchNotificationCounts === 'function') fetchNotificationCounts(); 
                   
@@ -13842,21 +13664,7 @@
                       if (pdMudik) pdMudik.value = appSettings['fitur_lapor_mudik'] || 'Nonaktif';
               
                       // 4. Folder Penyimpanan Dokumentasi Google Drive
-                      let elDriveFoto = document.getElementById('set_url_drive_foto');
-                      if (elDriveFoto) elDriveFoto.value = appSettings['url_drive_foto'] || appSettings['folder_dokumentasi'] || appSettings['FOLDER_DOKUMENTASI'] || appSettings['nama_folder_drive'] || '';
                       let elFolder = document.getElementById('inputNamaFolderDrive');
-                      const setValIf = (id, v) => { const el=document.getElementById(id); if(el && v!==undefined && v!==null && String(v)!=='') el.value = v; };
-                      setValIf('set_backup_aktif', appSettings['backup_jadwal_aktif']);
-                      setValIf('set_backup_frekuensi', appSettings['backup_frekuensi']);
-                      setValIf('set_backup_jam', appSettings['backup_jam']);
-                      setValIf('set_backup_hari_minggu', appSettings['backup_hari_minggu']);
-                      setValIf('set_backup_tanggal_bulan', appSettings['backup_tanggal_bulan']);
-                      setValIf('set_backup_format', appSettings['backup_format']);
-                      if (typeof toggleBackupJadwalUI === 'function') toggleBackupJadwalUI();
-                      for (let i=1;i<=16;i++) {
-                        setValIf('set_cctv_'+i+'_nama', appSettings['cctv_'+i+'_nama']);
-                        setValIf('set_cctv_'+i+'_url', appSettings['cctv_'+i+'_url']);
-                      }
                       if (elFolder) {
                         elFolder.value = appSettings['folder_dokumentasi'] || 
                                          appSettings['FOLDER_DOKUMENTASI'] || 
@@ -15461,8 +15269,56 @@ function cetakDokumenSurat(p) {
                       });
                       
                       
+                      // =====================================================
+                      // FUNGSI AI GEMINI (TEXT PROMPT)
+                      // =====================================================
+                      function openGeminiPrompt() {
+                        Swal.fire({
+                      title: 'Asisten AI Gemini',
+                      html: '<p class="small text-muted mb-2">Ketik perintah AI. Contoh: <i>"Buatkan 5 data warga baru acak dari Bandung"</i></p>',
+                      input: 'textarea',
+                      inputPlaceholder: 'Ketik perintah di sini...',
+                      inputAttributes: {
+                        'aria-label': 'Ketik perintah di sini',
+                        'rows': 4
+                      },
+                      showCancelButton: true,
+                      confirmButtonText: '<i class="fas fa-paper-plane me-1"></i> Kirim ke Gemini',
+                      cancelButtonText: 'Batal',
+                      confirmButtonColor: '#198754',
+                      showLoaderOnConfirm: true,
+                      preConfirm: (textCommand) => {
+                        if (!textCommand || textCommand.trim() === '') {
+                          Swal.showValidationMessage('Perintah tidak boleh kosong!');
+                          return false;
+                        }
+                        return new Promise((resolve) => {
+                          google.script.run.withSuccessHandler(res => {
+                            resolve(res);
+                          }).withFailureHandler(err => {
+                            Swal.showValidationMessage(`Error Server: ${err.message}`);
+                            resolve(null);
+                          }).processAITextCommand(localStorage.getItem('sigas_token'), textCommand);
+                        });
+                      },
+                      allowOutsideClick: () => !Swal.isLoading()
+                        }).then((result) => {
+                      if (result.isConfirmed && result.value) {
+                        const res = result.value;
+                        if (res.success) {
+                          Swal.fire({icon: 'success', title: 'Generasi Sukses!', text: res.message});
+                          // Refresh tabel warga secara otomatis jika sedang berada di menu Data Warga
+                          if (typeof loadDataWarga === 'function' && document.getElementById('page-warga').style.display !== 'none') {
+                              loadDataWarga(); 
+                          }
+                        } else {
+                          Swal.fire('Gagal', res.message, 'error');
+                        }
+                      }
+                        });
+                      }
                       
-// =====================================================
+                      // =====================================================
                       // SCRIPT DEWAN MASJID & ISLAMIC CENTER (VERSI ANTI-ERROR)
                       // =====================================================
                       var apiSholatTimes = null;
@@ -17504,54 +17360,61 @@ function cetakDokumenSurat(p) {
                       function loadDataCctvSatpam() {
                         const container = document.getElementById('container-grid-cctv-satpam');
                         if (!container) return;
-
+                      
+                        // Mengambil data pengaturan yang sama persis dengan sistem CCTV Lingkungan
                         google.script.run.withSuccessHandler(res => {
                       let settings = {};
                       if (res && res.success) {
                         settings = res.data || {};
                       } else {
-                        try { settings = JSON.parse(localStorage.getItem('si_gas_settings') || '{}'); } catch (e) { settings = {}; }
+                        // Fallback ke localStorage jika gagal dari server
+                        try {
+                          settings = JSON.parse(localStorage.getItem('si_gas_settings') || '{}');
+                        } catch (e) {
+                          settings = {};
+                        }
                       }
-
-                      const cctvList = [];
-                      for (let n = 1; n <= 16; n++) {
-                        cctvList.push({
-                          nama: settings['cctv_' + n + '_nama'] || ('CCTV ' + n),
-                          url: settings['cctv_' + n + '_url'] || ''
-                        });
-                      }
-
+                      
+                      let cctvList = [
+                        { nama: settings['cctv_1_nama'] || settings['set_cctv_1_nama'] || 'CCTV Titik 1 (Gerbang Utama)', url: settings['cctv_1_url'] || settings['set_cctv_1_url'] || '' },
+                        { nama: settings['cctv_2_nama'] || settings['set_cctv_2_nama'] || 'CCTV Titik 2 (Area Warga)', url: settings['cctv_2_url'] || settings['set_cctv_2_url'] || '' }
+                      ];
+                      
                       container.innerHTML = '';
                       let hasActiveCctv = false;
+                      
                       cctvList.forEach((cam) => {
-                        const url = String(cam.url || '').trim();
-                        if (!url) return;
-                        hasActiveCctv = true;
-                        const contentRender = url.startsWith('<iframe')
-                          ? url.replace(/width="[^"]*"/gi, '').replace(/height="[^"]*"/gi, '').replace('<iframe', '<iframe class="w-100 h-100 rounded-3 border-0" allow="autoplay; fullscreen"')
-                          : `<iframe src="${url}" class="w-100 h-100 rounded-3 border-0" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>`;
-
-                        container.innerHTML += `
-                          <div class="col-xl-3 col-lg-4 col-md-6 col-12 mb-3">
-                            <div class="card card-custom shadow-sm border-0 h-100">
-                              <div class="card-header bg-success text-white fw-bold d-flex justify-content-between align-items-center py-2">
-                                <span class="text-truncate" title="${cam.nama}"><i class="fas fa-video me-2"></i>${cam.nama}</span>
-                                <span class="badge bg-danger rounded-pill px-2 shadow-sm"><i class="fas fa-circle small me-1 blink-dot"></i> LIVE</span>
+                        if (cam.url && cam.url.trim() !== '') {
+                          hasActiveCctv = true;
+                          let trimmedUrl = cam.url.trim();
+                          
+                          // Render persis seperti CCTV Lingkungan
+                          let contentRender = trimmedUrl.startsWith('<iframe') 
+                            ? trimmedUrl.replace(/width="[^"]*"/gi, '').replace(/height="[^"]*"/gi, '').replace('<iframe', '<iframe class="w-100 h-100 rounded-3 border-0" allow="autoplay; fullscreen"') 
+                            : `<iframe src="${trimmedUrl}" class="w-100 h-100 rounded-3 border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+                      
+                          container.innerHTML += `
+                            <div class="col-lg-6 col-md-12 mb-3">
+                              <div class="card card-custom shadow-sm border-0 h-100">
+                                <div class="card-header bg-success text-white fw-bold d-flex justify-content-between align-items-center">
+                                  <span><i class="fas fa-video me-2"></i>${cam.nama}</span>
+                                  <span class="badge bg-danger animate-pulse">● LIVE</span>
+                                </div>
+                                <div class="card-body p-2" style="height: 320px; background: #000; border-radius: 0 0 16px 16px;">
+                                  ${contentRender}
+                                </div>
                               </div>
-                              <div class="card-body p-0 bg-dark" style="height: 240px; position: relative; border-radius: 0 0 12px 12px;">
-                                ${contentRender}
-                              </div>
-                            </div>
-                          </div>`;
+                            </div>`;
+                        }
                       });
-
+                      
                       if (!hasActiveCctv) {
                         container.innerHTML = `
                           <div class="col-12 text-center py-5">
                             <div class="alert alert-warning d-inline-block p-4">
                               <i class="fas fa-video-slash fa-2x mb-2 text-warning"></i>
                               <h5>Belum Ada CCTV yang Aktif</h5>
-                              <p class="text-muted small mb-0">URL streaming CCTV belum diatur pada menu <strong>Pengaturan &gt; CCTV</strong> (hingga 16 channel).</p>
+                              <p class="text-muted small mb-0">URL atau link streaming CCTV belum diatur pada menu <strong>Pengaturan Operasional</strong>.</p>
                             </div>
                           </div>`;
                       }
@@ -18000,10 +17863,10 @@ function cetakDokumenSurat(p) {
                       }
                       
                       // =====================================================
-  // (Dihapus: tombol asisten AI)
+                      // FITUR DRAGGABLE / GESER TOMBOL AI GEMINI
                       // =====================================================
                       document.addEventListener('DOMContentLoaded', () => {
-                      const btn = null;
+                      const btn = document.getElementById('btn-ai-prompt');
                       if (!btn) return;
                       
                       let isDragging = false;
@@ -18062,7 +17925,8 @@ function cetakDokumenSurat(p) {
                               btn.releasePointerCapture(e.pointerId);
                           } catch(err) {}
                       });
-  // (Dihapus: hook tombol asisten AI)
+                      
+                      // Mencegah fungsi 'openGeminiPrompt()' terpanggil jika tombolnya sedang diseret (drag)
                       btn.addEventListener('click', (e) => {
                           if (hasMoved) {
                               e.stopImmediatePropagation();
@@ -19558,14 +19422,6 @@ function cetakDokumenSurat(p) {
         
           // 5. Backend URL & Form Identitas
           setVal('set_backend_url', settings['backend_url']);
-          setVal('set_url_drive_foto', settings['url_drive_foto'] || settings['folder_dokumentasi'] || settings['nama_folder_drive'] || '');
-          setVal('set_backup_aktif', settings['backup_jadwal_aktif'] || 'Nonaktif');
-          setVal('set_backup_frekuensi', settings['backup_frekuensi'] || 'Harian');
-          setVal('set_backup_jam', settings['backup_jam'] || '02:00');
-          setVal('set_backup_hari_minggu', settings['backup_hari_minggu'] || 'MONDAY');
-          setVal('set_backup_tanggal_bulan', settings['backup_tanggal_bulan'] || '1');
-          setVal('set_backup_format', settings['backup_format'] || 'Excel+PDF');
-          if (typeof toggleBackupJadwalUI === 'function') toggleBackupJadwalUI();
           setVal('set_nama_aplikasi', settings['nama_aplikasi']);
           setVal('set_nama_komplek', settings['nama_komplek']);
           setVal('set_domisili', settings['domisili']);
@@ -19831,9 +19687,8 @@ function cetakDokumenSurat(p) {
             'nama_aplikasi': getVal('set_nama_aplikasi') || 'SI-GAS',
             'nama_komplek': getVal('set_nama_komplek'),
             'backend_url': getVal('set_backend_url'),
-            'url_drive_foto': getVal('set_url_drive_foto') || getVal('inputNamaFolderDrive') || (typeof appSettings !== 'undefined' ? (appSettings.url_drive_foto || appSettings.folder_dokumentasi || '') : ''),
-            'nama_folder_drive': getVal('inputNamaFolderDrive') || (typeof appSettings !== 'undefined' ? (appSettings.nama_folder_drive || '') : ''),
-            'folder_dokumentasi': getVal('inputNamaFolderDrive') || (typeof appSettings !== 'undefined' ? (appSettings.folder_dokumentasi || '') : ''),
+            'nama_folder_drive': getVal('inputNamaFolderDrive'),
+            'folder_dokumentasi': getVal('inputNamaFolderDrive'),
             'domisili': getVal('set_domisili'),
             'logo': finalLogo,
             'moto': getVal('set_moto'),
@@ -20381,79 +20236,7 @@ function cetakDokumenSurat(p) {
                     });
                   }
                   	
-                  
-                    // --- Helper backup (Pengaturan) ---
-                    function toggleBackupJadwalUI() {
-                      const freq = (document.getElementById('set_backup_frekuensi')||{}).value || 'Harian';
-                      const wrapHari = document.getElementById('wrap_backup_hari');
-                      const wrapTgl = document.getElementById('wrap_backup_tanggal');
-                      if (wrapHari) wrapHari.style.display = (freq === 'Mingguan') ? '' : 'none';
-                      if (wrapTgl) wrapTgl.style.display = (freq === 'Bulanan') ? '' : 'none';
-                    }
-
-                    function saveSettingCctv16(e, formEl) {
-                      e.preventDefault();
-                      const obj = {};
-                      for (let i=1;i<=16;i++) {
-                        const n = document.getElementById('set_cctv_'+i+'_nama');
-                        const u = document.getElementById('set_cctv_'+i+'_url');
-                        obj['cctv_'+i+'_nama'] = n ? n.value : '';
-                        obj['cctv_'+i+'_url'] = u ? u.value : '';
-                      }
-                      return saveSettingBagian(e, obj, formEl);
-                    }
-
-                    function jalankanBackupManual() {
-                      const statusEl = document.getElementById('statusBackupInfo');
-                      if (statusEl) statusEl.innerHTML = '<span class="text-primary"><i class="fas fa-spinner fa-spin me-1"></i>Membuat backup database (Excel/PDF) ke Google Drive...</span>';
-                      callServer('backupDatabaseManual')
-                        .then(res => {
-                          if (res && res.success) {
-                            const links = [
-                              res.excelUrl ? ('<a href="'+res.excelUrl+'" target="_blank" rel="noopener">Buka Excel</a>') : '',
-                              res.pdfUrl ? ('<a href="'+res.pdfUrl+'" target="_blank" rel="noopener">Buka PDF</a>') : ''
-                            ].filter(Boolean).join(' | ');
-                            if (statusEl) statusEl.innerHTML = '<span class="text-success"><i class="fas fa-check-circle me-1"></i>' + (res.message || 'Backup berhasil.') + '</span>' + (links ? '<div class="mt-1">'+links+'</div>' : '');
-                            Swal.fire({icon:'success', title:'Backup Berhasil', html: (res.message || 'Backup berhasil.') + (links?('<br><div class="mt-2">'+links+'</div>'):'')});
-                          } else {
-                            if (statusEl) statusEl.innerHTML = '<span class="text-danger"><i class="fas fa-times-circle me-1"></i>' + ((res && res.message) || 'Gagal membuat backup.') + '</span>';
-                            Swal.fire({icon:'error', title:'Gagal Backup', text: (res && res.message) || 'Gagal membuat backup.'});
-                          }
-                        })
-                        .catch(err => {
-                          if (statusEl) statusEl.innerHTML = '<span class="text-danger"><i class="fas fa-times-circle me-1"></i>' + (err.message || err) + '</span>';
-                        });
-                    }
-
-                    function pasangTriggerBackupUI() {
-                      const statusEl = document.getElementById('statusBackupInfo');
-                      if (statusEl) statusEl.innerHTML = '<span class="text-primary"><i class="fas fa-spinner fa-spin me-1"></i>Memasang/memperbarui trigger backup otomatis...</span>';
-                      // Simpan dulu pengaturan agar trigger memakai nilai terbaru
-                      const settingsObj = {
-                        'backend_url': (document.getElementById('set_backend_url')||{}).value || '',
-                        'url_drive_foto': (document.getElementById('set_url_drive_foto')||{}).value || '',
-                        'backup_jadwal_aktif': (document.getElementById('set_backup_aktif')||{}).value || 'Nonaktif',
-                        'backup_frekuensi': (document.getElementById('set_backup_frekuensi')||{}).value || 'Harian',
-                        'backup_jam': (document.getElementById('set_backup_jam')||{}).value || '02:00',
-                        'backup_hari_minggu': (document.getElementById('set_backup_hari_minggu')||{}).value || 'MONDAY',
-                        'backup_tanggal_bulan': (document.getElementById('set_backup_tanggal_bulan')||{}).value || '1',
-                        'backup_format': (document.getElementById('set_backup_format')||{}).value || 'Excel+PDF'
-                      };
-                      callServer('saveAppSettings', settingsObj).then(() => {
-                        return callServer('pasangTriggerBackupOtomatis');
-                      }).then(res => {
-                        if (res && res.success) {
-                          if (statusEl) statusEl.innerHTML = '<span class="text-success"><i class="fas fa-check-circle me-1"></i>' + (res.message || 'Trigger backup dipasang.') + '</span>';
-                          Swal.fire({icon:'success', title:'Trigger Backup', text: res.message || 'Trigger backup dipasang.'});
-                        } else {
-                          if (statusEl) statusEl.innerHTML = '<span class="text-danger"><i class="fas fa-times-circle me-1"></i>' + ((res && res.message) || 'Gagal memasang trigger.') + '</span>';
-                          Swal.fire({icon:'error', title:'Gagal', text: (res && res.message) || 'Gagal memasang trigger.'});
-                        }
-                      }).catch(err => {
-                        if (statusEl) statusEl.innerHTML = '<span class="text-danger"><i class="fas fa-times-circle me-1"></i>' + (err.message || err) + '</span>';
-                      });
-                    }
-function saveSettingBagian(e, settingsObj, formEl) {
+                  function saveSettingBagian(e, settingsObj, formEl) {
                     e.preventDefault();
                     const submitBtn = formEl.querySelector('button[type="submit"]');
                     if (submitBtn) {
